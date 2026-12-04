@@ -6,8 +6,8 @@ var bcv_regexps = class {
     this.first = /(?:Eerste\.?\s*|1e\.?\s*|I\.?\s*|1\.?\s*)/;
     this.second = /(?:Tweede\.?\s*|2e\.?\s*|II\.?\s*|2\.?\s*)/;
     this.third = /(?:Derde\.?\s*|3e\.?\s*|III\.?\s*|3\.?\s*)/;
-    this.range_and = /(?:[&\u2013\u2014-]|(?:en\.?\s*(?! volgende verzen)|vgl\.?\s*|zie\s*ook\.?\s*)|(?:\x2d\.?\s*|–\.?\s*|—\.?\s*))/;
-    this.range_only = /(?:[\u2013\u2014-]|(?:\x2d\.?\s*|–\.?\s*|—\.?\s*))/;
+    this.range_and = /(?:[&\u2013\u2014-]|(?:en\.?\s*(?! volgende verzen)|vgl\.?\s*|zie\s*ook\.?\s*)|(?:-\.?\s*|–\.?\s*|—\.?\s*))/;
+    this.range_only = /(?:[\u2013\u2014-]|(?:-\.?\s*|–\.?\s*|—\.?\s*))/;
     this.match_end_split = /\d\W*(?:opschrift)|\d\W*(?:en\s*volgende\s*verzen)(?:[\s*]*\.)?|\d[\s*]*(?:(?:[a-e](?!\w)))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
     this.control = /[\x1e\x1f]/g;
     this.escaped_passage = /(?:^|[^\x1e\x1f\p{L}\p{N}])((?:(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:[\u2013\u2014\-]|through|thru|to)\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:\d+(?:th|nd|st)\s*ch(?:apter|a?pt\.?|a?p?\.?)?\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*))?\x1f(\d+)(?:\/\d+)?\x1f(?:\/\d+\x1f|[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—]|opschrift\.?\s*(?![a-z])|(?:(?:hoofdstuk(?:ken)?\.?\s*)|(?:verzen\.?\s*|vers\.?\s*|vs\.?\s*|vs\.?\s*|v\.?\s*(?!\p{L}))|(?:en\s*volgende\s*verzen\.?\s*)|(?:en\.?\s*(?!volgendeverzen)|vgl\.?\s*|zie\s*ook\.?\s*)|(?:[\-–—]\.?\s*))|(?:[a-e]\.?\s*(?!\w))(?!\w)|$)+)/giu;
@@ -24,27 +24,27 @@ var bcv_regexps = class {
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Eerste\.?\s*Mozes|(?:1e|I)\.?\s*Mozes|1\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Eerste\.?\s*Mozes|(?:1e|I)\.?\s*Mozes|1\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Tweede\.?\s*Mozes|(?:2e|II)\.?\s*Mozes|2\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Tweede\.?\s*Mozes|(?:2e|II)\.?\s*Mozes|2\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Derde\.?\s*Mozes|(?:III|3e)\.?\s*Mozes|3\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Derde\.?\s*Mozes|(?:III|3e)\.?\s*Mozes|3\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Vierde\.?\s*Mozes|(?:IV|4)\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Vierde\.?\s*Mozes|(?:IV|4)\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:V(?:ijfde\.?\s*Mozes|\.?\s*Mozes)|5\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:V(?:ijfde\.?\s*Mozes|\.?\s*Mozes)|5\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gen"],
@@ -427,12 +427,12 @@ var bcv_regexps = class {
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))(Joh(?:annes)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Evangelie\s*volgens\s*Johannes|John))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Evangelie\s*volgens\s*Johannes|John))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))(Joh(?:annes)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Acts"],

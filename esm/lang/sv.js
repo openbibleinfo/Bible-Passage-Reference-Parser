@@ -24,37 +24,37 @@ var bcv_regexps = class {
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:F[oö]rsta(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|1(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:F[oö]rsta(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|1(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Andra(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|2(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Andra(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|2(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Tredje(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|3(?:e(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?))))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Tredje(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|3(?:e(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?))))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Fj[aä]rde(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|4(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Fj[aä]rde(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|4(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Femte(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|5(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Femte(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)|5(?:\.\s*Mosebok(?:en)?|\s*Mosebok(?:en)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:1\s*Mos(?:ebok)?|Gen(?:esis)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:1\s*Mos(?:ebok)?|Gen(?:esis)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:2\s*Mos(?:ebok)?|Exod(?:us)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:2\s*Mos(?:ebok)?|Exod(?:us)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Bel"],
@@ -64,12 +64,12 @@ var bcv_regexps = class {
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Lev(?:iticus)?|3\s*Mos(?:ebok)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Lev(?:iticus)?|3\s*Mos(?:ebok)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:4\s*Mos(?:ebok)?|Num(?:eri)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:4\s*Mos(?:ebok)?|Num(?:eri)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Sir"],
@@ -104,7 +104,7 @@ var bcv_regexps = class {
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Deut(?:eronomium)?|5\s*Mos(?:ebok)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Deut(?:eronomium)?|5\s*Mos(?:ebok)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Josh"],

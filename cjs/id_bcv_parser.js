@@ -5845,12 +5845,12 @@ var bcv_regexps = class {
       {
         osis: ["Neh"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:Nehem[iy]a|2\s*Ezra|Nehm?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Nehem[iy]a|2\s*Ezra|Nehm?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Ezra"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:1\s*Ezra|Ezra?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:1\s*Ezra|Ezra?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["GkEsth"],
@@ -5891,7 +5891,7 @@ var bcv_regexps = class {
       {
         osis: ["SgThree"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:(?:Lagu\s*Pujian\s*Ket|T)iga\s*Pemuda|(?:Lagu\s*)?3\s*Pemuda|Lagu\s*Pemuda|SgThree|LagPuj))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:(?:Lagu\s*Pujian\s*Ket|T)iga\s*Pemuda|(?:Lagu\s*)?3\s*Pemuda|Lagu\s*Pemuda|SgThree|LagPuj))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Song"],

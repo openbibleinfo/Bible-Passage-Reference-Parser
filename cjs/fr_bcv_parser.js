@@ -5723,11 +5723,6 @@ var bcv_regexps = class {
         regexp: /(?:^|(?<=[^\p{L}]))((?:S(?:(?:agesse\s*de\s*Salomon|g)|agesse)|Wis))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
-        osis: ["Lam"],
-        testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))(L(?:amentations\s*de\s*J[eé]r[eé]mie|a(?:m(?:entations)?)?|m))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-      },
-      {
         osis: ["EpJer"],
         testament: "a",
         regexp: /(?:^|(?<=[^\p{L}]))((?:Ep[iî]tre\s*de\s*J[eé]r[eé]mie|Ép(?:[iî]tre\s*de\s*J[eé]r[eé]mie|(?:\.\s*J[eé]r[eé]|\s*J[eé]r[eé])mie|\.\s*J[eé]r|\s*J[eé]r)|Ep(?:\.\s*J[eé]r[eé]|\s*J[eé]r[eé])mie|Ep(?:(?:\.\s*J[eé]r|\s*J[eé]r)|Jer)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
@@ -5894,6 +5889,11 @@ var bcv_regexps = class {
         osis: ["PrAzar"],
         testament: "a",
         regexp: /(?:^|(?<=[^\p{L}]))((?:La\s*Pri[eè]re\s*d['’]Azaria[hs]|Pr(?:i[eè]re\s*d['’]Azaria[hs]|(?:\.\s*|\s*?)Azar)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Lam"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\p{L}]))(L(?:amentations\s*de\s*J[eé]r[eé]mie|a(?:m(?:entations)?)?|m))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Prov"],
@@ -6088,7 +6088,7 @@ var bcv_regexps = class {
       {
         osis: ["Phil"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\p{L}]))(Ph(?:il(?:ippiens)?)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}]))(Phil(?:ippiens)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Col"],
@@ -6254,7 +6254,12 @@ var bcv_regexps = class {
       {
         osis: ["Phil", "Phlm"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\p{L}]))(Phl?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}]))(Phl)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Phil", "Phlm"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\p{L}]))(Ph)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       }
     ];
   }

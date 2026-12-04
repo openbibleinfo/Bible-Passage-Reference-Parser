@@ -8,7 +8,7 @@ var bcv_regexps = class {
     this.third = /(?:Trzecia\.?\s*|Trzeci\.?\s*|3\.?\s*|III\.?\s*)/;
     this.range_and = /(?:[&\u2013\u2014-]|(?:oraz\.?\s*|por\.?\s*|i\.?\s*)|do\.?\s*)/;
     this.range_only = /(?:[\u2013\u2014-]|do\.?\s*)/;
-    this.match_end_split = /\d\W*(?:tytuł)|\d\W*(?:(?:n\.?\s*(?!\p{L})))(?:[\s*]*\.)?|\d\W*(?:nn)(?:[\s*]*\.)?|\d[\s*]*(?:(?:[a-e](?!\w)))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
+    this.match_end_split = /\d\W*(?:tytuł)|\d\W*(?:(?:n\.?\s*(?!\p{L})))(?:[\s*]*\.)?|\d\W*(?:nn)(?:[\s*]*\.)?|\d[\s*]*(?:(?:[a-e](?!\w)))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/giu;
     this.control = /[\x1e\x1f]/g;
     this.escaped_passage = /(?:^|[^\x1e\x1f\p{L}\p{N}])((?:(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:[\u2013\u2014\-]|through|thru|to)\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:\d+(?:th|nd|st)\s*ch(?:apter|a?pt\.?|a?p?\.?)?\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*))?\x1f(\d+)(?:\/\d+)?\x1f(?:\/\d+\x1f|[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—]|tytuł\.?\s*(?![a-z])|(?:(?:r(?:ozdz(?:iał(?:[oó]w|y)?)?|r)?\.?\s*)|(?:w(?:ers(?:et(?:[oó]w|y)?)?)?\.?\s*)|(?:nn\.?\s*)|(?:n\.?\s*(?!\p{L}))|(?:(?:oraz|por|i)\.?\s*)|(?:do\.?\s*))|(?:[a-e]\.?\s*(?!\w))(?!\w)|$)+)/giu;
     this.pre_book = /(?:^|(?<=[^\p{L}]))/gu;
@@ -29,87 +29,87 @@ var bcv_regexps = class {
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Pierwsz[aey]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[1I]\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[1I]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Pierwsz[aey]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[1I]\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[1I]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Pierwsz[aey](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[1I](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Pierwsz[aey](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[1I](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Drug[ai]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:II|2)\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:II|2)\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Drug[ai]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:II|2)\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:II|2)\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Drug[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:II|2)(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Drug[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:II|2)(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Trzeci(?:a\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa))|(?:III|3)\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:III|3)\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Trzeci(?:a\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa))|(?:III|3)\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:III|3)\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Trzeci(?:a(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:III|3)(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Trzeci(?:a(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:III|3)(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Czwarta\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:IV|4)\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:IV|4)\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Czwarta\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:IV|4)\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:IV|4)\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Czwarta(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:IV|4)(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Czwarta(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|(?:IV|4)(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Pi[aą]ta\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[5V]\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[5V]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Pi[aą]ta\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[5V]\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[5V]\s*Ks(?:i[eę]g[ai](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Pi[aą]ta(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[5V](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Pi[aą]ta(?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)|[5V](?:\.\s*Moj[zż]eszowa|\s*Moj[zż]eszowa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Pierwsz[aey]\s*Ks(?:i[eę]g[ai](?:\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|[1I]\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|[1I]\s*Ks(?:i[eę]g[ai](?:\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Pierwsz[aey]\s*Ks(?:i[eę]g[ai](?:\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|[1I]\.\s*Ks(?:i[eę]g[ai](?:\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|[1I]\s*Ks(?:i[eę]g[ai](?:\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)|\.\s*Moy[zż]eszowe|\s*Moy[zż]eszowe)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Pierwsz[aey](?:\.\s*Moj[zż]|\s*Moj[zż])|[1I](?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Pierwsz[aey](?:\.\s*Moj[zż]|\s*Moj[zż])|[1I](?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Drug[ai](?:\.\s*Moj[zż]|\s*Moj[zż])|(?:II|2)(?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Drug[ai](?:\.\s*Moj[zż]|\s*Moj[zż])|(?:II|2)(?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Trzeci(?:a(?:\.\s*Moj[zż]|\s*Moj[zż])|\.\s*Moj[zż]|\s*Moj[zż])|(?:III|3)(?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Trzeci(?:a(?:\.\s*Moj[zż]|\s*Moj[zż])|\.\s*Moj[zż]|\s*Moj[zż])|(?:III|3)(?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Czwarta(?:\.\s*Moj[zż]|\s*Moj[zż])|(?:IV|4)(?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Czwarta(?:\.\s*Moj[zż]|\s*Moj[zż])|(?:IV|4)(?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Pi[aą]ta(?:\.\s*Moj[zż]|\s*Moj[zż])|[5V](?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Pi[aą]ta(?:\.\s*Moj[zż]|\s*Moj[zż])|[5V](?:\.\s*Moj[zż]|\s*Moj[zż])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Ksi[eę]ga\s*Rodzaju|Genezis|1\s*Moj|I\s*Moj|Ro?dz|1\s*M|Gen))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Ksi[eę]ga\s*Rodzaju|Genezis|1\s*Moj|I\s*Moj|Ro?dz|1\s*M|Gen))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
@@ -119,7 +119,7 @@ var bcv_regexps = class {
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Ksi[eę]ga\s*Wyj[sś]cia|Exodus|II\s*Moj|(?:2\s*Mo|Wy)j|Ex(?:od)?|2\s*M|Wj))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Ksi[eę]ga\s*Wyj[sś]cia|Exodus|II\s*Moj|(?:2\s*Mo|Wy)j|Ex(?:od)?|2\s*M|Wj))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Bel"],
@@ -134,7 +134,7 @@ var bcv_regexps = class {
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:K(?:si[eę]ga\s*Kapła[nń]ska|ap[lł]|p[lł])|III\s*Moj|3\s*Moj|3\s*M|Lev))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:K(?:si[eę]ga\s*Kapła[nń]ska|ap[lł]|p[lł])|III\s*Moj|3\s*Moj|3\s*M|Lev))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
@@ -149,7 +149,7 @@ var bcv_regexps = class {
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Ksi[eę]ga\s*Liczb|IV\s*Moj|4\s*Moj|4\s*M|Num|Lb))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Ksi[eę]ga\s*Liczb|IV\s*Moj|4\s*Moj|4\s*M|Num|Lb))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Sir"],
@@ -194,7 +194,7 @@ var bcv_regexps = class {
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Ksi[eę]ga\s*Powt[oó]rzonego\s*Prawa|5\s*Moj|V\s*Moj|(?:Deu|Pw)t|5\s*M))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Ksi[eę]ga\s*Powt[oó]rzonego\s*Prawa|5\s*Moj|V\s*Moj|(?:Deu|Pw)t|5\s*M))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Josh"],
@@ -831,12 +831,12 @@ var bcv_regexps = class {
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))(Jana)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Ew(?:angelia\s*(?:w(?:edług\s*[sś]w\.?\s*Jana|g\s*[sś]w\.?\s*Jana)|Jana)|\.\s*Jana|\s*Jana?)|J(?:(?:oh|a?)n)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Ew(?:angelia\s*(?:w(?:edług\s*[sś]w\.?\s*Jana|g\s*[sś]w\.?\s*Jana)|Jana)|\.\s*Jana|\s*Jana?)|J(?:(?:oh|a?)n)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))(Jana)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Rom"],
@@ -1259,7 +1259,7 @@ var bcv_grammar_options_default = {
   cv_sep_us: /^[\s*]*(?::+|\.(?!\s*\.\s*\.))[\s*]*/i,
   ff: /^[\s*]*(?:(?:nn\.?\s*))(?![\p{L}\p{N}])(?:\.(?!\s*\.))?/iu,
   in_book_of: /^[\s*]*(?:from|of|in)[\s*]*(?:the[\s*]*book[\s*]*of[\s*]*)?/i,
-  next: /^(?:(?:n\.?\s*(?!\p{L})))/i,
+  next: /^(?:(?:n\.?\s*(?!\p{L})))/iu,
   ordinal: /^(?:th|st|nd|rd)/i,
   range: /^[\s*]*(?:[\-–—]|(?:do\.?\s*))+[\s*]*/i,
   sequence_eu: /^(?:[;/:&\-–—~\s*]|\.(?!\s*\.\s*\.)|(?:(?:oraz|por|i)\.?\s*))+/i,

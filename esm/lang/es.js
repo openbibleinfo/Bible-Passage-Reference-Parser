@@ -57,11 +57,6 @@ var bcv_regexps = class {
             regexp: /(?:^|(?<=[^\p{L}]))((?:S(?:(?:abidur[ií]a|b)|ab)|Wis))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
-            osis: ["Lam"],
-            testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))(L(?:am[ei]ntaciones|a(?:m(?:[ei]ntacione)?)?|m))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-          },
-          {
             osis: ["EpJer"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:La\s*Carta\s*de\s*Jerem[ií]as|Carta\s*de\s*Jerem[ií]as|Carta\s*Jerem[ií]as|(?:Carta\s*|Ep)Jer))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
@@ -75,6 +70,11 @@ var bcv_regexps = class {
             osis: ["PrMan"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:La\s*Oraci[oó]n\s*de\s*Manas[eé]s|Oraci[oó]n\s*de\s*Manas[eé]s|Or\.?\s*Man|PrMan))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Lam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(L(?:am[ei]ntaciones|a(?:m(?:[ei]ntacione)?)?|m))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Deut"],
@@ -242,7 +242,7 @@ var bcv_regexps = class {
           {
             osis: ["SgThree"],
             testament: "a",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:El\s*(?:Canto\s*de\s*los\s*(?:Tres\s*J[oó]venes\s*(?:Hebre|Jud[ií])os|3\s*J[oó]venes\s*(?:Hebre|Jud[ií])os)|Himno\s*de\s*los\s*(?:Tres\s*J[oó]venes\s*(?:Hebre|Jud[ií])os|3\s*J[oó]venes\s*(?:Hebre|Jud[ií])os))|(?:Canto\s*de\s*los\s*(?:Tres|3)\s*J[oó]venes\s*|Himno\s*de\s*los\s*3\s*J[oó]venes\s*)(?:Hebre|Jud[ií])os|Himno\s*de\s*los\s*Tres\s*J[oó]venes\s*Jud[ií]os|Canto\s*de\s*los\s*(?:Tres|3)\s*J[oó]venes|Himno\s*de\s*los\s*(?:Tres\s*J[oó]venes|3\s*J[oó]venes)|(?:Tres\s*J[oó]vene|3\s*J[oó]vene)s|Ct\s*3\s*J[oó]|SgThree))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:El\s*(?:Canto\s*de\s*los\s*(?:Tres\s*J[oó]venes\s*(?:Hebre|Jud[ií])os|3\s*J[oó]venes\s*(?:Hebre|Jud[ií])os)|Himno\s*de\s*los\s*(?:Tres\s*J[oó]venes\s*(?:Hebre|Jud[ií])os|3\s*J[oó]venes\s*(?:Hebre|Jud[ií])os))|(?:Canto\s*de\s*los\s*(?:Tres|3)\s*J[oó]venes\s*|Himno\s*de\s*los\s*3\s*J[oó]venes\s*)(?:Hebre|Jud[ií])os|Himno\s*de\s*los\s*Tres\s*J[oó]venes\s*Jud[ií]os|Canto\s*de\s*los\s*(?:Tres|3)\s*J[oó]venes|Himno\s*de\s*los\s*(?:Tres\s*J[oó]venes|3\s*J[oó]venes)|(?:Tres\s*J[oó]vene|3\s*J[oó]vene)s|Ct\s*3\s*J[oó]|SgThree))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Song"],
@@ -427,12 +427,12 @@ var bcv_regexps = class {
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:San\s*Jua|J[au][au])n)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:El\s*Evangelio\s*de\s*J[au][au]n|J(?:oh)?n))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:El\s*Evangelio\s*de\s*J[au][au]n|J(?:oh)?n))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:San\s*Jua|J[au][au])n)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Acts"],
@@ -477,7 +477,7 @@ var bcv_regexps = class {
           {
             osis: ["Phil"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:F(?:(?:ilipenses|lp)|il(?:ip?)?)|Phil))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:F(?:(?:ilipenses|lp)|ilip?)|Phil))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Col"],

@@ -822,7 +822,9 @@ This repo is feature-complete at its core job now that language data lives (most
 
 ## Changelog
 
-October 17, 2026 (4.1.0-alpha). Added `psalm_title_strategy` to let you distinguish between explicit Psalm title references compared to verse 1. 4.1.0 should release in January 2027.
+December 4, 2026 (4.1.0-beta). Fixed Chinese language parsing (#71), thanks to [thomaszhang2661](https://github.com/thomaszhang2661). Fixed several other language-specific regressions from 3 to 4. 4.1.0 should release in January 2027.
+
+October 17, 2026 (4.1.0-alpha). Added `psalm_title_strategy` to let you distinguish between explicit Psalm title references compared to verse 1, even when the translation doesn't.
 
 October 16, 2026. This code-only release (not on npm) adds experimental [plugins/jev](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser/tree/master/plugins/jev) code that allows the parser to understand ambiguous and disconnected references by connecting to TypeSafe's Jev. An OpenRouter or TypeSafe API key is required, and each fuzzy parsing costs you money. This plugin makes the parser more suitable for identifying Bible references in unstructured text. Don't expect a stable API; it's an experiment. [Explore the code](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser/tree/master/plugins/jev) or [read a blog post about it](https://www.openbible.info/blog/2026/10/jev-ambiguous-bible-passage-references/).
 

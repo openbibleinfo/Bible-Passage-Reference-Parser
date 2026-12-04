@@ -5690,37 +5690,37 @@ var bcv_regexps = class {
       {
         osis: ["Gen"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:Ensimm[aä]inen(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|[1I](?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Ensimm[aä]inen(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|[1I](?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Exod"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:Toinen(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|(?:II|2)(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Toinen(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|(?:II|2)(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Lev"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:Kolmas(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|(?:III|3)(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Kolmas(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|(?:III|3)(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Num"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:Nelj[aä]s(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|(?:IV|4)(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Nelj[aä]s(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|(?:IV|4)(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Deut"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:V(?:iides(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|5(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:V(?:iides(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)|5(?:\.\s*Mooseksen(?:\s*kirja)?|\s*Mooseksen(?:\s*kirja)?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Gen"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:1\s*Moos(?:eksen)?|Gen))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:1\s*Moos(?:eksen)?|Gen))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Exod"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:2\s*Moos(?:eksen)?|Exod))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:2\s*Moos(?:eksen)?|Exod))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Bel"],
@@ -5730,12 +5730,12 @@ var bcv_regexps = class {
       {
         osis: ["Lev"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:3\s*Moos(?:eksen)?|Lev))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:3\s*Moos(?:eksen)?|Lev))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Num"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:4\s*Moos(?:eksen)?|Num))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:4\s*Moos(?:eksen)?|Num))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Sir"],
@@ -5770,7 +5770,7 @@ var bcv_regexps = class {
       {
         osis: ["Deut"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:5\s*Moos(?:eksen)?|Deut))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:5\s*Moos(?:eksen)?|Deut))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Josh"],

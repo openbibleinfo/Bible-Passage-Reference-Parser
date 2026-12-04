@@ -6,8 +6,8 @@ var bcv_regexps = class {
     this.first = /(?:Unang\.?\s*|Una\.?\s*|1\.?\s*|I\.?\s*)/;
     this.second = /(?:Ikalawang\.?\s*|2\.?\s*|II\.?\s*)/;
     this.third = /(?:Ikatlong\.?\s*|3\.?\s*|III\.?\s*)/;
-    this.range_and = /(?:[&\u2013\u2014-]|at\.?\s*|(?:\x2d\.?\s*|–\.?\s*|—\.?\s*))/;
-    this.range_only = /(?:[\u2013\u2014-]|(?:\x2d\.?\s*|–\.?\s*|—\.?\s*))/;
+    this.range_and = /(?:[&\u2013\u2014-]|at\.?\s*|(?:-\.?\s*|–\.?\s*|—\.?\s*))/;
+    this.range_only = /(?:[\u2013\u2014-]|(?:-\.?\s*|–\.?\s*|—\.?\s*))/;
     this.match_end_split = /\d\W*(?:(?:pamagat|titik))|\d\W*(?:k)(?:[\s*]*\.)?|\d[\s*]*(?:(?:[a-e](?!\w)))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
     this.control = /[\x1e\x1f]/g;
     this.escaped_passage = /(?:^|[^\x1e\x1f\p{L}\p{N}])((?:(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:[\u2013\u2014\-]|through|thru|to)\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:\d+(?:th|nd|st)\s*ch(?:apter|a?pt\.?|a?p?\.?)?\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*))?\x1f(\d+)(?:\/\d+)?\x1f(?:\/\d+\x1f|[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—]|(?:titik\.?\s*|pamagat\.?\s*)(?![a-z])|(?:(?:(?:kap(?:itulo)?|pang(?:kat)?)\.?\s*)|(?:tal(?:atang)?\.?\s*)|(?:k\.?\s*)|(?:at\.?\s*)|(?:[\-–—]\.?\s*))|(?:[a-e]\.?\s*(?!\w))(?!\w)|$)+)/giu;
@@ -380,12 +380,12 @@ var bcv_regexps = class {
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))(Juan)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Mabuting\s*Balita\s*ayon\s*kay\s*(?:San\s*)?Juan|Ebanghelyo\s*ayon\s*kay\s*(?:San\s*)?Juan|(?:Ebanghelyo\s*ni\s*San\s*Jua|J(?:oh)?)n))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["John"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Mabuting\s*Balita\s*ayon\s*kay\s*(?:San\s*)?Juan|Ebanghelyo\s*ayon\s*kay\s*(?:San\s*)?Juan|(?:Ebanghelyo\s*ni\s*San\s*Jua|J(?:oh)?)n))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))(Juan)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Acts"],
@@ -415,12 +415,12 @@ var bcv_regexps = class {
           {
             osis: ["1Cor"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Una(?:ng(?:\.\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*Sulat\s*sa\s*mga\s*Corinti?o)|\.\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*Sulat\s*sa\s*mga\s*Corinti?o)|[1I](?:\.\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*Sulat\s*sa\s*mga\s*Corinti?o)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Ika(?:-\s*1\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*1\s*Sulat\s*sa\s*mga\s*Corinti?o)|1\s*Corinto|1\s*?Cor))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["1Cor"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Ika(?:-\s*1\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*1\s*Sulat\s*sa\s*mga\s*Corinti?o)|1\s*Corinto|1\s*?Cor))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Una(?:ng(?:\.\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*Sulat\s*sa\s*mga\s*Corinti?o)|\.\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*Sulat\s*sa\s*mga\s*Corinti?o)|[1I](?:\.\s*Sulat\s*sa\s*mga\s*Corinti?o|\s*Sulat\s*sa\s*mga\s*Corinti?o)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gal"],

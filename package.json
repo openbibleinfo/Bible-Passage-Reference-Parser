@@ -1,6 +1,6 @@
 {
   "name": "bible-passage-reference-parser",
-  "version": "4.0.0",
+  "version": "4.1.0-beta",
   "description": "Identifies and parses Bible references (like John 3:16) in 50 languages.",
   "main": "./esm/bcv_parser.js",
   "types": "./types/bcv_parser.d.ts",

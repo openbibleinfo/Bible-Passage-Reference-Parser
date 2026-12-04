@@ -6,8 +6,8 @@ var bcv_regexps = class {
     this.first = /(?:1\.?\s*|I\.?\s*)/;
     this.second = /(?:2\.?\s*|II\.?\s*)/;
     this.third = /(?:3\.?\s*|III\.?\s*)/;
-    this.range_and = /(?:[&\u2013\u2014-]|and\.?\s*|(?:\x2d\.?\s*|–\.?\s*|—\.?\s*))/;
-    this.range_only = /(?:[\u2013\u2014-]|(?:\x2d\.?\s*|–\.?\s*|—\.?\s*))/;
+    this.range_and = /(?:[&\u2013\u2014-]|and\.?\s*|(?:-\.?\s*|–\.?\s*|—\.?\s*))/;
+    this.range_only = /(?:[\u2013\u2014-]|(?:-\.?\s*|–\.?\s*|—\.?\s*))/;
     this.match_end_split = /\d\W*(?:teitl)|\d\W*(?:ff)(?:[\s*]*\.)?|\d[\s*]*(?:(?:[a-e](?!\w)))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
     this.control = /[\x1e\x1f]/g;
     this.escaped_passage = /(?:^|[^\x1e\x1f\p{L}\p{N}])((?:(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:[\u2013\u2014\-]|through|thru|to)\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:\d+(?:th|nd|st)\s*ch(?:apter|a?pt\.?|a?p?\.?)?\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*))?\x1f(\d+)(?:\/\d+)?\x1f(?:\/\d+\x1f|[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—]|teitl\.?\s*(?![a-z])|(?:(?:pen(?:nod)?\.?\s*)|(?:adnod(?:au)?\.?\s*)|(?:ff\.?\s*)|(?:and\.?\s*)|(?:[\-–—]\.?\s*))|(?:[a-e]\.?\s*(?!\w))(?!\w)|$)+)/giu;
@@ -119,7 +119,7 @@ var bcv_regexps = class {
           {
             osis: ["Isa"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Is(?:a(?:iah|i?)|iah)|Es(?:(?:eia|ai)|a?)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Is(?:a(?:iah|i?)|iah)|Es(?:(?:eia|ai)|a)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["1Sam"],
@@ -195,6 +195,11 @@ var bcv_regexps = class {
             osis: ["GkEsth"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))(GkEsth)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["AddEsth"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Yr\s*Ychwanegiadau\s*at\s*Lyfr\s*Esther|AddEsth))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Esth"],
@@ -566,11 +571,6 @@ var bcv_regexps = class {
             osis: ["1Macc"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1(?:\s*Macabeaid|Macc))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-          },
-          {
-            osis: ["AddEsth"],
-            testament: "a",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Yr\s*Ychwanegiadau\s*at\s*Lyfr\s*Esther|AddEsth))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Isa", "Ezra", "Esth"],

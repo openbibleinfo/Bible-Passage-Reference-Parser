@@ -6031,12 +6031,12 @@ var bcv_regexps = class {
       {
         osis: ["John"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\p{L}]))(Yoh(?:an[ae])?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}]))((?:Injili\s*ya\s*Yohan[ae]|John))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["John"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\p{L}]))((?:Injili\s*ya\s*Yohan[ae]|John))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\p{L}]))(Yoh(?:an[ae])?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Acts"],

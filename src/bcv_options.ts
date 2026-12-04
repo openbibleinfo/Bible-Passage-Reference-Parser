@@ -212,7 +212,6 @@ public set punctuation_strategy(arg: BCVParserOptions["punctuation_strategy"]) {
 	this.#grammar.sequence = this.#grammar[sequence_key];
 }
 
-
 #psalm_title_strategy: BCVParserOptions["psalm_title_strategy"] = 1;
 public get psalm_title_strategy(): BCVParserOptions["psalm_title_strategy"] {
 	return this.#psalm_title_strategy;

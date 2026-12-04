@@ -8,7 +8,7 @@ var bcv_regexps = class {
     this.third = /(?:Terzo\.?\s*|Terza\.?\s*|3°\.?\s*|3\.?\s*|III\.?\s*)/;
     this.range_and = /(?:[&\u2013\u2014-]|(?:vedi\s*anche\.?\s*|vedi\.?\s*|cfr\.?\s*|e\.?\s*)|al\.?\s*)/;
     this.range_only = /(?:[\u2013\u2014-]|al\.?\s*)/;
-    this.match_end_split = /\d\W*(?:titolo)|\d\W*(?:(?:ss|\x2c\s*ecc|ecc))(?:[\s*]*\.)?|\d[\s*]*(?:(?:a|b|c|d))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
+    this.match_end_split = /\d\W*(?:titolo)|\d\W*(?:(?:ss|,\s*ecc|ecc))(?:[\s*]*\.)?|\d[\s*]*(?:(?:a|b|c|d))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
     this.control = /[\x1e\x1f]/g;
     this.escaped_passage = /(?:^|[^\x1e\x1f\p{L}\p{N}])((?:(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:[\u2013\u2014\-]|through|thru|to)\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:\d+(?:th|nd|st)\s*ch(?:apter|a?pt\.?|a?p?\.?)?\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*))?\x1f(\d+)(?:\/\d+)?\x1f(?:\/\d+\x1f|[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—]|titolo\.?\s*(?![a-z])|(?:(?:c(?:ap(?:itol[io]|p)?|c)\.?\s*)|(?:versetto\.?\s*|versetti\.?\s*|versi\.?\s*|vv\.?\s*|vv\.?\s*|v\.?\s*(?!\p{L}))|(?:(?:,\s*ecc|ecc|ss)\.?\s*)|(?:(?:vedi(?:\s*anche)?|cfr|e)\.?\s*)|(?:al\.?\s*))|(?:[a-d]\.?\s*)(?!\w)|$)+)/giu;
     this.pre_book = /(?:^|(?<=[^\p{L}]))/gu;
@@ -220,6 +220,11 @@ var bcv_regexps = class {
             osis: ["GkEsth"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Ester\s*(?:\((?:versione\s*greca|greco)\)|greco)|GkEsth))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["AddEsth"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(A(?:ggiunte\s*a\s*Ester|ddEsth))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Esth"],
@@ -628,11 +633,6 @@ var bcv_regexps = class {
             osis: ["1Macc"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Primo\s*libro\s*dei\s*Maccabei|1\s*Maccabei|1(?:\s*Ma|Mac)c))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-          },
-          {
-            osis: ["AddEsth"],
-            testament: "a",
-            regexp: /(?:^|(?<=[^\p{L}]))(A(?:ggiunte\s*a\s*Ester|ddEsth))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           }
         ];
   }

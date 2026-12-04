@@ -24,32 +24,32 @@ var bcv_regexps = class {
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Els[oő](?:\.\s*M[oó]zes|\s*M[oó]zes)|[1I](?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Els[oő](?:\.\s*M[oó]zes|\s*M[oó]zes)|[1I](?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:M[aá]sodik(?:\.\s*M[oó]zes|\s*M[oó]zes)|(?:II|2)(?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:M[aá]sodik(?:\.\s*M[oó]zes|\s*M[oó]zes)|(?:II|2)(?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Harmadik(?:\.\s*M[oó]zes|\s*M[oó]zes)|(?:III|3)(?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Harmadik(?:\.\s*M[oó]zes|\s*M[oó]zes)|(?:III|3)(?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:IV(?:\.\s*M[oó]zes|\s*M[oó]zes)|4(?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:IV(?:\.\s*M[oó]zes|\s*M[oó]zes)|4(?:\.\s*M[oó]zes|\s*M[oó]zes)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Gen"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Teremt[eé]s|M[oó]zes\s*I|1\s*M(?:[oó])?z|Ter|Gen))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Teremt[eé]s|M[oó]zes\s*I|1\s*M(?:[oó])?z|Ter|Gen))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Kivonul[aá]s|M[oó]zes\s*II|2\s*M(?:[oó])?z|Exod|Kiv))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Kivonul[aá]s|M[oó]zes\s*II|2\s*M(?:[oó])?z|Exod|Kiv))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Bel"],
@@ -59,12 +59,12 @@ var bcv_regexps = class {
           {
             osis: ["Lev"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:M[oó]zes\s*III|Levit[aá]k|3\s*M(?:[oó])?z|Lev))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:M[oó]zes\s*III|Levit[aá]k|3\s*M(?:[oó])?z|Lev))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Num"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:M[oó]zes\s*IV|Sz[aá]mok|4\s*M(?:[oó])?z|Sz[aá]m|Num))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:M[oó]zes\s*IV|Sz[aá]mok|4\s*M(?:[oó])?z|Sz[aá]m|Num))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Wis"],
@@ -99,7 +99,7 @@ var bcv_regexps = class {
           {
             osis: ["Deut"],
             testament: "o",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:M(?:[aá]sodik\s*t[oö]rv[eé]nyk[oö]nyv|[oó]zes\s*(?:[oö]t[oö]dik\s*k[oö]nyve|V)|T[oö]rv)|5\s*M(?:[oó]zes|z)|5\s*M[oó]z|Deut))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:M(?:[aá]sodik\s*t[oö]rv[eé]nyk[oö]nyv|[oó]zes\s*(?:[oö]t[oö]dik\s*k[oö]nyve|V)|T[oö]rv)|5\s*M(?:[oó]zes|z)|5\s*M[oó]z|Deut))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Josh"],
