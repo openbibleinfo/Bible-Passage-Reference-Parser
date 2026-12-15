@@ -2,8 +2,7 @@ import { overlaps } from './text.js';
 import { parseReference, parserChapters } from './resolver.js';
 import { choice } from './decisions.js';
 
-// BCV supplies recognition patterns for the configured language and custom tags.
-// Collect labels only; Jev decides which citation, if any, a label belongs to.
+// BCV supplies recognition patterns for the configured language and custom tags. Collect labels only; Jev decides which citation, if any, a label belongs to.
 export function translationLabelSpans(parser, text, matches = []) {
   const patterns = parser.regexps?.translations;
   const labels = [];
@@ -17,8 +16,7 @@ export function translationLabelSpans(parser, text, matches = []) {
   if (!patterns) for (const match of matches) for (const label of match.translations.filter(Boolean)) {
     const source = text.slice(...match.indices).toLowerCase();
     let offset = source.indexOf(label.toLowerCase());
-    // A metadata-only adapter can expose a canonical identifier rather than
-    // the written alias; its proposal is the only available source extent.
+    // A metadata-only adapter can expose a canonical identifier rather than the written alias; its proposal is the only available source extent.
     if (offset < 0) labels.push({ label, indices: [...match.indices] });
     while (offset >= 0) {
       const start = match.indices[0] + offset;
@@ -47,8 +45,7 @@ export function applyTranslationAnswer(entry, answer, parser, minimum) {
   const association = { status: 'uncertain', source: 'ai', candidates: [], reason_code: 'ai_translation_uncertain' };
   entry.translation_association = association;
   if (answer.choice === 'UNRESOLVED' || answer.probabilities[answer.choice] < minimum) return;
-  // Ask BCV to interpret the selected label on a safe synthetic reference.
-  // Only translation metadata is retained; synthetic references/offsets never escape.
+  // Ask BCV to interpret the selected label on a safe synthetic reference. Only translation metadata is retained; synthetic references/offsets never escape.
   for (const reference of ['John.1.1', 'Gen.1.1', 'Tob.1.1']) {
     const parsed = parser.parse(`${reference} (${answer.choice})`);
     const match = parsed.osis_and_indices().find(m => m.translations.some(Boolean));

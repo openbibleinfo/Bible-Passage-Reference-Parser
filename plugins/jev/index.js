@@ -38,8 +38,7 @@ function initialState(context, chapters) {
   return state;
 }
 
-// Discourse holds structurally valid addresses regardless of versification,
-// so returned state can always be passed back as context.
+// Discourse holds structurally valid addresses regardless of versification, so returned state can always be passed back as context.
 function updateState(state, reference, chapters) {
   if (reference.includes(',')) {
     for (const member of reference.split(',')) updateState(state, member, chapters);
@@ -66,9 +65,7 @@ function discourseFrom(contextReferences, chapters) {
   return state;
 }
 
-// Evidence shared by every question about one window. Explicit references and
-// proposals are the reviewed input matches, or assumed-accepted proposals when
-// detection is asked before review completes.
+// Evidence shared by every question about one window. Explicit references and proposals are the reviewed input matches, or assumed-accepted proposals when detection is asked before review completes.
 function windowEvidence({ window, windowIndex, windows, state, contextText, contextReferences, explicit, bcvMatches }) {
   const tokens = window.tokens;
   return { window_text: window.text,
@@ -141,12 +138,7 @@ export class FuzzyReferenceParser {
       { matches: inputProposals, windows, origin: 'input', backgroundContext: contextText }
     ], judgments, maxTokens: this.max_tokens_per_window }) : null;
     const [contextMatches, bcvMatches] = plans ? plans.map(plan => plan.reviewed) : [contextProposals, inputProposals].map(accepted);
-    // Tag review and the first window's start detection are independent when
-    // every proposal is accepted, which is the usual outcome. Ask the starts
-    // under that assumption, concurrently with the review rather than pooled
-    // into its body: detection is sensitive to presentation, so its request
-    // stays identical to the one sent after a completed review. Any other
-    // review outcome discards the answers and the window is discovered again.
+    // Tag review and the first window's start detection are independent when every proposal is accepted, which is the usual outcome. Ask the starts under that assumption, concurrently with the review rather than pooled into its body: detection is sensitive to presentation, so its request stays identical to the one sent after a completed review. Any other review outcome discards the answers and the window is discovered again.
     const reviewing = plans ? batchedQuestions(plans.flatMap(plan => plan.workers), (state, questions) => this.decisions.decide(state, questions)) : null;
     let speculatedStarts = null;
     const firstWindow = windows[0];
@@ -210,10 +202,7 @@ export class FuzzyReferenceParser {
         NOT_A_BIBLE_REFERENCE: 'A book mentioned only as a topic/preference, ordinary prose, poetry, or another book; no citation expression',
         UNRESOLVED: 'Insufficient evidence to decide whether this is a Bible reference'
       });
-      // A label belongs to a citation only when written with it; distant labels
-      // are never inherited, so they need no question.
-      // Compare complete recognized label spans; slicing the prose can clip a
-      // label that starts within the allowed distance and hide it entirely.
+      // A label belongs to a citation only when written with it; distant labels are never inherited, so they need no question. Compare complete recognized label spans; slicing the prose can clip a label that starts within the allowed distance and hide it entirely.
       const nearbyLabels = [...new Set(labels.filter(label =>
         label.indices[0] <= entry.indices[1] + LABEL_DISTANCE &&
         label.indices[1] >= entry.indices[0] - LABEL_DISTANCE).map(label => label.label))];
@@ -229,13 +218,7 @@ export class FuzzyReferenceParser {
         SEMANTIC: 'An INEXACT extent: few/several verses, a vague chapter region, unspecified section boundaries, or a content-described passage',
         UNRESOLVED: 'The kind of reference cannot be established'
       });
-      // Classification and shape gate whether later answers are USED, not
-      // whether they can be asked: every question here reads the discovered
-      // span and its prose, so one request carries them all. Answers that the
-      // classification, kind, or shape makes inapplicable are discarded.
-      // Book inference does not depend on an established anchor choice; a
-      // selected fuzzy dependency supplies NEW evidence later, in which case
-      // its book is inferred again below.
+      // Classification and shape gate whether later answers are USED, not whether they can be asked: every question here reads the discovered span and its prose, so one request carries them all. Answers that the classification, kind, or shape makes inapplicable are discarded. Book inference does not depend on an established anchor choice; a selected fuzzy dependency supplies NEW evidence later, in which case its book is inferred again below.
       const { classification, antecedent: antecedentAnswer, book: bookAnswer, ...shapeAndKind } = await askMany(evidence, {
         classification: classificationQuestion,
         citation_scope: citationScopeQuestion, scope: hierarchyQuestions(targetChapters).scope,
@@ -274,9 +257,7 @@ export class FuzzyReferenceParser {
       const needsAntecedent = ['book', 'chapter', 'chapter_range', 'verse', 'range', 'multiple', 'approximate'].includes(targetShape.choice);
       const inferred = {};
       if (['book', 'chapter', 'chapter_range', 'verse', 'range', 'approximate'].includes(targetShape.choice)) inferred.book = bookAnswer;
-      // A list is counted from its own expression alone. That isolated evidence
-      // would turn every citation's request into the pooled task shape if asked
-      // speculatively, so only an identified list pays this extra round.
+      // A list is counted from its own expression alone. That isolated evidence would turn every citation's request into the pooled task shape if asked speculatively, so only an identified list pays this extra round.
       if (targetShape.choice === 'multiple') inferred.list_count = await ask('list_count', listCountEvidence(evidence), listCountQuestion());
       const antecedent = (needsAntecedent && antecedentAnswer) || { type: 'choice', choice: 'NONE', confidence: 1,
         probabilities: { NONE: 1 }, determined_by: 'single_allowed_choice' };
@@ -287,9 +268,7 @@ export class FuzzyReferenceParser {
         await predecessor.done;
         entry.depends_on_indices = [...predecessor.entry.indices];
         if (predecessor.entry.status === 'not_a_bible_reference') {
-          // A topic mention has no citation address to inherit, but its original
-          // prose can still establish a book. Re-infer this target independently
-          // instead of discarding it or inventing an anchor for that mention.
+          // A topic mention has no citation address to inherit, but its original prose can still establish a book. Re-infer this target independently instead of discarding it or inventing an anchor for that mention.
           evidence.unavailable_antecedent = {
             expression: predecessor.entry.span, status: predecessor.entry.status,
             instruction: 'This expression is background prose, not an accepted citation, and has no resolved address. Resolve the current target independently from the original prose and other supplied context. An explicitly named governing book can still supply book context. Choose UNRESOLVED for any address part the context does not justify.'
@@ -303,20 +282,13 @@ export class FuzzyReferenceParser {
         }
       }
       evidence.selected_antecedent = referenceText(entry.anchor);
-      // The citation's translation is settled, so its candidates are checked for
-      // existence against that versification, as the parser's own strategy does.
-      // Discourse state never applies these bounds.
+      // The citation's translation is settled, so its candidates are checked for existence against that versification, as the parser's own strategy does. Discourse state never applies these bounds.
       Object.assign(entry, await resolveNumerically({ evidence, entry, chapters: targetChapters, existence, ask,
         min_interpretation_probability: this.min_interpretation_probability, initialAnswers: { scope: targetShape, ...(inferred.book && !antecedent.choice.startsWith('expression_') ? { book: inferred.book } : {}),
           ...(inferred.list_count ? { list_count: inferred.list_count } : {}) }, askMany, alongside }));
       return;
     };
-    // Detection reads the window's own prose plus accepted mechanical context,
-    // so every window is discovered now, concurrently, from explicit-only
-    // discourse. Resolution below still runs window by window, carrying each
-    // window's resolved references into the next. The first window's
-    // detection evidence is identical either way; later windows no longer see
-    // earlier windows' AI targets while detecting, only while resolving.
+    // Detection reads the window's own prose plus accepted mechanical context, so every window is discovered now, concurrently, from explicit-only discourse. Resolution below still runs window by window, carrying each window's resolved references into the next. The first window's detection evidence is identical either way; later windows no longer see earlier windows' AI targets while detecting, only while resolving.
     const explicitDiscourseAt = position => {
       const snapshot = initialState({ ...discourseFrom(contextReferences, chapters), ...contextState }, chapters);
       for (const entry of explicit) if (entry.indices[1] <= position) for (const reference of entry.osis.split(',')) updateState(snapshot, reference, chapters);
@@ -362,13 +334,10 @@ export class FuzzyReferenceParser {
           discourseState: structuredClone(state), mostRecentExplicit, recentExplicit: [...recentExplicit],
           targetChapters: translationChapters(entry, this.parser, chapters) };
       });
-      // Register predecessor promises before launching workers. Dependencies can only
-      // point backward in source order, so the graph cannot form a cycle.
+      // Register predecessor promises before launching workers. Dependencies can only point backward in source order, so the graph cannot form a cycle.
       for (const job of jobs) job.done = new Promise(resolve => { job.complete = resolve; });
       await batchedQuestions(jobs.map((job, i) => async (ask, askMany) => {
-        // Source-boundary review needs only the likely target, so its questions
-        // share the final interpretation request instead of following it.
-        // A different verified target sends the citation to the pooled review below.
+        // Source-boundary review needs only the likely target, so its questions share the final interpretation request instead of following it. A different verified target sends the citation to the pooled review below.
         let speculation;
         const alongside = reference => {
           const view = { ...job.entry };
@@ -399,8 +368,7 @@ export class FuzzyReferenceParser {
     }
     applyExplicitUntil(text.length);
     for (const entry of fuzzy) normalizeCitation(entry);
-    // Citations whose verified target differed from the speculated one are
-    // reviewed once, pooled across windows, after all discourse is established.
+    // Citations whose verified target differed from the speculated one are reviewed once, pooled across windows, after all discourse is established.
     if (unreviewed.length) await review_boundaries({ entries: unreviewed, text, windows, context: contextText, askMany });
     for (const entry of fuzzy) {
       preserveVerseParts(entry, this.parser);

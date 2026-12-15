@@ -99,6 +99,11 @@ var bcv_regexps = class {
           {
             osis: ["Wis"],
             testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kniha\s*m[uú]drosti)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Wis"],
+            testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:M(?:[uú]dros(?:ti|ť)|[uú]d(?:rost)?)|Wis))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
@@ -454,11 +459,6 @@ var bcv_regexps = class {
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Tret(?:(?:ia\s*kniha|í)(?:\.\s*J[aá]nov|\s*J[aá]nov)|ia?\.\s*J[aá]nov|i(?:a\s*J[aá]nov|\s*J[aá]nov))|(?:3\s*k|III)(?:\.\s*J[aá]nov|\s*J[aá]nov)|3(?:\.\s*J[aá]nov|\s*J[aá]nov)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
-            osis: ["John"],
-            testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Evanjelium\s*Pod[lľ]a\s*J[aá]na|J(?:(?:(?:oh)?n|[aá]na)|[aá]n)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-          },
-          {
             osis: ["Acts"],
             testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Sk(?:utky\s*apo[sš]tolov|(?:utky)?)|Acts))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
@@ -662,6 +662,41 @@ var bcv_regexps = class {
             osis: ["1Macc"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Prv[aá]\s*Makabejcov|1(?:\.\s*Machabejcov|(?:\s*Machabejcov|(?:\s*Mach|(?:\s*Mak|Macc))))))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jas"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(Jakuba)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Pet"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1\s*Petra)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Pet"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(2\s*Petra)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1\s*J[aá]na)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(2\s*J[aá]na)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["3John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(3\s*J[aá]na)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Evanjelium\s*Pod[lľ]a\s*J[aá]na|J(?:(?:(?:oh)?n|[aá]na)|[aá]n)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           }
         ];
   }

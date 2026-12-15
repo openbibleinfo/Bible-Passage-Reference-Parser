@@ -49,8 +49,7 @@ function decisionsFor(entry) {
   return decisions;
 }
 
-// This is the extension's view. Original BCV objects are cloned and extended;
-// neither BCV's implementation nor its syntactic `type` fields are changed.
+// This is the extension's view. Original BCV objects are cloned and extended; neither BCV's implementation nor its syntactic `type` fields are changed.
 export function parsedEntities({ bcvMatches, contextMatches, fuzzy, parser }) {
   const mechanical = (matches, origin) => matches.flatMap(match => {
     const records = match.bcv_entities.length ? match.bcv_entities : [{

@@ -9,8 +9,7 @@ const answer = (q, selected, probabilities) => {
     probabilities: probabilities ?? Object.fromEntries(Object.keys(q.criteria).map(key => [key, Number(key === selected)])) };
 };
 
-// Scripted decisions test output equivalence and the actual HTTP schedule, not
-// model accuracy. Rows supply deliberately perfect predictions for each stage.
+// Scripted decisions test output equivalence and the actual HTTP schedule, not model accuracy. Rows supply deliberately perfect predictions for each stage.
 export function scripted(fixture, { dependency, unresolved, review = 'ACCEPT', detectNonReferences = true, distributions = {}, subdivisions = {}, boundary = {}, ends = {} } = {}) {
   const tokens = tokenize(fixture.text);
   const rows = fixture.expected.map(row => ({ ...row,

@@ -390,6 +390,11 @@ var bcv_regexps = class {
           {
             osis: ["Acts"],
             testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(Ang\s*Mga\s*Gawa)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Acts"],
+            testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Mabuting\s*Balita\s*ayon\s*sa\s*Espiritu\s*Santo|Mabuting\s*Balita\s*ng\s*Espiritu\s*Santo|Ebanghelyo\s*ng\s*Espiritu\s*Santo|Mga\s*Gawa(?:\s*ng\s*mga\s*A(?:postoles|lagad)|in)|Mga\s*Gawa(?:\s*ng\s*mga\s*Apostol)?|G(?:awa\s*ng\s*mga\s*Apostol|w)|(?:Gawa\s*ng\s*Apostole|Act)s|Gawa))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {

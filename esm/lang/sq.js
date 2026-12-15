@@ -182,6 +182,11 @@ var bcv_regexps = class {
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1(?:\s*(?:i\s*Kronikave|Kr)|Chr))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
+            osis: ["1Esd"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1\s*Ezra)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
             osis: ["Ezra"],
             testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(E(?:sd(?:ra)?|zra))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
@@ -536,6 +541,91 @@ var bcv_regexps = class {
             osis: ["1Macc"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1Macc)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Josh"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Jozuehu)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Ruth"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Ruta)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Tob"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(Tobia)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jdt"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(Judita)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Macc"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1\s*Makabenjve)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Macc"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(2\s*Makabenjve)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["3Macc"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(3\s*Makabenjve)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Eccl"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kuvendari)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Song"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(K[eë]nga\s*e\s*k[eë]ng[eë]ve)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Wis"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(Urtia)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Sir"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(Siraku)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Bar"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(Baruku)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hos"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Hosea)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jonah"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Jonai)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Nah"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Naumi)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["GkEsth"],
+            testament: "a",
+            regexp: /(?:^|(?<=[^\p{L}]))(Estera\s*\(Gr\))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Esth"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Estera)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           }
         ];
   }

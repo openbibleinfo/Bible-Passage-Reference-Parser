@@ -21,6 +21,7 @@ constructor(options: BCVParserOptions, translations: BCVTranslationsInterface) {
 }
 
 // ## Public
+
 // Loop through the parsed passages.
 public handle_array(passages: PassageEntityInterface[], accum: PassageEntityInterface[] = [], context: ContextInterface = {}): PassageReturn {
 	// `passages` is an array of passage objects.
@@ -44,6 +45,7 @@ public handle_obj(passage: PassageEntityInterface, accum: PassageEntityInterface
 }
 
 // ## Types Returned from the Peggy Grammar
+
 // These functions correspond to `type` attributes returned from the grammar. They're designed to be called multiple times if necessary.
 
 // Handle a book on its own ("Gen").
@@ -663,6 +665,7 @@ private v(passage: PassageEntityInterface, accum: PassageEntityInterface[], cont
 }
 
 // ## Ranges
+
 // Handle any type of start and end range. It doesn't directly return multiple passages, but if there's an error parsing the range, we may convert it into a sequence.
 private range(passage: PassageEntityArrayValue, accum: PassageEntityInterface[], context: ContextInterface): PassageReturn {
 	passage.start_context = structuredClone(context);
@@ -917,8 +920,7 @@ private range_handle_invalid(valid: ValidInterface, passage: RangeEntityInterfac
 
 // The range looks valid, but we should check for some special cases.
 private range_handle_valid(valid: ValidInterface, passage: RangeEntityInterface, start: RangeBoundary, start_obj: StartEndInterface, end: RangeBoundary, end_obj: StartEndInterface, accum: PassageEntityInterface[]): [boolean, PassageReturn | null] {
-	// If Heb 13-15, treat it as Heb 13:15. This may be too clever for its own good. We check the `passage_existence_strategy` because otherwise `Gen 49-76` becomes `Gen.49.76`.
-	// A `v` end can't get here: validating one always fills in `start_obj.v`. Skip `ff`/`next_v`: their virtual end shouldn't be reinterpreted as a verse (Polish "So 3n" means Zeph.3, not Zeph.3.4), and the in-place reparse would corrupt the node when they later pop that virtual end.
+	// Read Heb 13-15 as Heb 13:15 only when checking verse existence so Gen 49-76 stays a range. Validating a `v` end already sets `start_obj.v`. Reparsing the temporary end of `ff` or `next_v` as a verse would corrupt the node when that end is removed (Polish "So 3n" means Zeph.3).
 	if (
 		valid.messages?.end_chapter_not_exist &&
 		this.options.end_range_digits_strategy === "verse" &&
@@ -979,6 +981,7 @@ private range_validate(valid: ValidInterface, start_obj: StartEndInterface, end_
 }
 
 // ## Stop Token
+
 // Include it in `accum` so that it can stop backpropagation for translations. No context goes forward or backward past a `stop` token.
 private stop(passage: PassageEntityInterface, accum: PassageEntityInterface[], context: ContextInterface): PassageReturn {
 	passage.start_context = {};
@@ -987,6 +990,7 @@ private stop(passage: PassageEntityInterface, accum: PassageEntityInterface[], c
 }
 
 // ## Translations
+
 // Even a single translation ("NIV") appears as part of a translation sequence. Here we handle the sequence and apply the translations to any previous passages lacking an explicit translation: in "Matt 1, 5 ESV," both `Matt 1` and `5` get applied, but in "Matt 1 NIV, 5 ESV," NIV only applies to Matt 1, and ESV only applies to Matt 5.
 private translation_sequence(passage: PassageEntityInterface, accum: PassageEntityInterface[], context: ContextInterface): PassageReturn {
 	passage.start_context = structuredClone(context);
@@ -1085,12 +1089,14 @@ private translation_sequence_apply(accum: PassageEntityInterface[], translations
 }
 
 // ## Word
+
 // It doesn't need to be preserved in `accum` since it has no effect on parsing and we don't do anything with it.
 private word(passage: PassageEntityInterface, accum: PassageEntityInterface[], context: ContextInterface): PassageReturn {
 	return [accum, context];
 }
 
 // ## Utilities
+
 // Pluck the object or value matching a type from an array. The overloads reflect the value shape the grammar guarantees for each node type (see the value-shape interfaces in `types.d.ts`). A pluck can always miss, so every overload returns `null` if the type isn't present.
 public pluck(type: "b" | "integer", passages: PassageEntityInterface[]): PassageEntityNumberValue | null;
 public pluck(type: "bc" | "c" | "v", passages: PassageEntityInterface[]): PassageEntityArrayValue | null;
@@ -1263,6 +1269,7 @@ private get_absolute_indices(indices: IndicesPair | undefined): IndicesPair {
 }
 
 // ## Validators
+
 // Delegate to the validators object for validation. These methods are public for testing.
 public validate_ref(...args: Parameters<bcv_validators["validate_ref"]>): ReturnType<bcv_validators["validate_ref"]> {
 	return this.validators.validate_ref(...args);

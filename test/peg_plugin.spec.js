@@ -1,4 +1,5 @@
-"use strict";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { use } from "../src/peg_plugin.js";
 
 describe("peg_plugin auto coverage", () => {
@@ -9,7 +10,7 @@ describe("peg_plugin auto coverage", () => {
 	function runPlugin(ast) {
 		const config = makeConfig();
 		use(config, {});
-		expect(config.passes.generate.length).toBe(1);
+		assert.equal(config.passes.generate.length, 1);
 		config.passes.generate[0](ast);
 	}
 
@@ -31,8 +32,8 @@ describe("peg_plugin auto coverage", () => {
 
 		runPlugin(ast);
 		const body = ast.code.children[0].children.join("");
-		expect(body).toContain("if (res = options.ab.exec(input.substring(peg$currPos)))");
-		expect(body).toContain("return peg$FAILED;");
+		assert.ok(body.includes("if (res = options.ab.exec(input.substring(peg$currPos)))"));
+		assert.ok(body.includes("return peg$FAILED;"));
 	});
 
 	it("rewrites fixed-regexp parser functions", () => {
@@ -53,8 +54,8 @@ describe("peg_plugin auto coverage", () => {
 
 		runPlugin(ast);
 		const body = ast.code.children[0].children.join("");
-		expect(body).toContain("/^[0-9]{1,3}(?![0-9]|,000)/.exec(input.substring(peg$currPos))");
-		expect(body).not.toContain("options.integer_value.exec");
+		assert.ok(body.includes("/^[0-9]{1,3}(?![0-9]|,000)/.exec(input.substring(peg$currPos))"));
+		assert.ok(!body.includes("options.integer_value.exec"));
 	});
 
 	it("handles multiple rewrite targets and leaves non-targets untouched", () => {
@@ -92,12 +93,12 @@ describe("peg_plugin auto coverage", () => {
 		runPlugin(ast);
 
 		const untouched = ast.code.children[0].children.join("");
-		expect(untouched).toContain("return 123;");
+		assert.ok(untouched.includes("return 123;"));
 
 		const spaceBody = ast.code.children[1].children.join("");
-		expect(spaceBody).toContain("options.space.exec");
+		assert.ok(spaceBody.includes("options.space.exec"));
 
 		const ordinalBody = ast.code.children[2].children.join("");
-		expect(ordinalBody).toContain("options.ordinal.exec");
+		assert.ok(ordinalBody.includes("options.ordinal.exec"));
 	});
 });

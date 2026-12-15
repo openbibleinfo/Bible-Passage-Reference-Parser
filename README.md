@@ -4,7 +4,7 @@ This project is a Typescript implementation of a Bible-passage reference parser 
 
 Its primary use is to interpret query strings for use in a Bible application. As such, it is designed to handle typos and ambiguous references. It can extract BCVs from text but may be too aggressive for some uses. (See [Caveats](#caveats).)
 
-It should be fairly speedy for most applications, taking under a millisecond to parse a short string and able to parse about 175KB of reference-heavy text per second on a single core.
+It should be fairly speedy for most applications, taking under a millisecond to parse a short string and able to parse about 200 KB of reference-heavy text per second on a single core.
 
 The code for a single language occupies about 125KB minified and 30KB gzipped.
 
@@ -322,7 +322,7 @@ The `chapters` key lists the number of verses in each chapter: `chapters["Gen"][
   * `include`: Include invalid passages in `parsed_entities()` (they still don't have OSIS values).
 * `non_latin_digits_strategy: "ignore"`
   * `ignore`: treat non-Latin digits the same as any other character.
-  * `replace`: replace non-Latin (0-9) numeric digits with Latin digits. This replacement occurs before any book substitution.
+  * `replace`: replace non-Latin digits with Latin digits (0-9) after book substitution. This applies to both arguments of `parse_with_context()`.
 * `passage_existence_strategy: "bcv"`
   * Include `b` in the string to validate book order ("Revelation to Genesis" is invalid).
   * Include `c` in the string to validate chapter existence. If omitted, strings like "Genesis 51" (which doesn't exist) return as valid. Omitting `c` means that looking up full books will return `999` as the end chapter: "Genesis to Exodus" → "Gen.1-Exod.999".
@@ -443,6 +443,12 @@ Here are the valid keys for this object:
 16. `space`: Characters to use as a space. Includes an asterisk by default because people in practice sometimes use asterisks for spaces.
 17. `title`: A psalm title (the "title" in "Psalm 3, title").
 18. `v_explicit`: An explicit verse reference (the "verse" in "John 3 verse 16").
+19. `chapter_suffix` matches a chapter marker after its number, such as `장` in `요한복음 3장 16절`.
+20. `psalm_suffix` matches an additional chapter marker only in Psalms, such as `편` in `시편 23편`.
+21. `verse_suffix` matches a verse marker after its number, such as `節` in `詩編第23編1節`.
+22. `number_prefix` matches an optional prefix such as `第` before a chapter or verse number.
+
+The four number-marker options are optional. The language module must also recognize these characters in candidate passages and at the ends of matches. Markers count toward the indices returned by `osis_and_indices()`. The parser reads numeric references such as `诗篇第23篇第1节` without converting spelled-out numbers.
 
 The RegExp you provide must always start with a `^` to match the beginning of a string. If you have multiple alternates, each one should be anchored with a `^` (or, better, do something like `/^(?:pattern1|pattern2)/`. You can use any valid regular expression, though it's possible to significantly degrade performance with complex ones.
 
@@ -532,7 +538,7 @@ bcv.parse("Mark 1 (NIV1984)").osis_and_translations(); // [["Mark.1", "NIV1984"]
 bcv.parse("3 John 15 (NIV1984)").osis_and_translations();  // []
 ```
 
-It's also possible to define a custom versification system. The following defines the first and only book in the system to be `Matt` (but note that any undefined books are added to the end), and it defines `Matt` to have only one chapter with 10 verses. The value in `system` should match a key in `systems` if you're defining a custom one. The `osis` key lets you define what gets reported back out to you.
+It's also possible to define a custom versification system. This example puts `Matt` first, followed by the remaining books in their default order. It gives `Matt` one chapter with 10 verses. The value in `system` should match a key in `systems` if you're defining a custom one. The `osis` key lets you define what gets reported back out to you.
 
 ```javascript
 bcv.add_translations({
@@ -547,6 +553,8 @@ bcv.add_translations({
   }
 });
 bcv.parse("Matt 1:2 ONLYMATT").osis_and_translations(); // [["Matt.1.2", "MATTHEWTRANSLATION"]]
+bcv.parse("Matt 1:11 ONLYMATT").osis(); // ""
+bcv.parse("Matt 1:1-Gen 1:1 ONLYMATT").osis(); // "Matt.1.1-Gen.1.1"
 ```
 
 As with `add_books()`, you can define `pre_regexp` and `post_regexp` at the top level of the object (not for individual translations). As in `add_books()`, the patterns you use should not consume any characters.
@@ -555,7 +563,15 @@ This function will throw an error if something isn't right in the data you've se
 
 ## Unicode
 
-If you're dealing with non-ASCII characters, you probably want to [NFC-normalize](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize) your input before sending it to the parser. All the built-in patterns are normalized with the NFC algorithm. The parser doesn't perform this normalization for you because it can affect the length of your input, which in turn would affect the offsets. If you need to, you can always perform NFD normalization after you're done parsing.
+The built-in book names use [Unicode NFC](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize). A decomposed accent can prevent a match even when the text looks identical. The parser leaves normalization to you so that `osis_and_indices()` always refers to the string you supplied.
+
+```js
+const input = "Cafe\u0301 John 3:16";
+const text = input.normalize("NFC"); // "Café John 3:16"
+const [match] = bcv.parse(text).osis_and_indices();
+text.slice(...match.indices); // "John 3:16"
+input.slice(...match.indices); // " John 3:1"
+```
 
 ## Caveats
 
@@ -564,6 +580,10 @@ The parser is quite aggressive in identifying text as Bible references; if you j
 The parser spends most of its time doing regular expressions and manipulating strings. If you give it a very long string full of Bible references, it could block your main event loop. Depending on your performance requirements, parsing large numbers of even short strings could saturate your CPU and lead to problems in the rest of your app.
 
 In addition, a number of the tests in the "real-world" section of [`test/realworld.spec.js`](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser/blob/master/test/realworld.spec.js) have comments describing limitations of the parser. Unfortunately, it's hard to solve them without incorrectly parsing other cases—one person intends `Matt 1, 3` to mean `Matt.1,Matt.3`, while another intends it to mean `Matt.1.3`.
+
+## Jev Plugin
+
+If you need to find partial Bible references in prose, the experimental [Jev plugin](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser/tree/master/plugins/jev#usage) uses AI to infer the context. For example, in "John 3:16 is a popular verse, but you should keep reading through 17," it can identify `17` as `John.3.17`. The plugin is available only on Github and requires Node.js 22.7 or later. It sends text to a paid API using your OpenRouter or TypeSafe API key.
 
 ## Tests
 
@@ -670,7 +690,7 @@ You're probably not calling this function directly but instead are using `osis()
 
 ## Performance
 
-Performance degrades with the number of passages found in a string. You can generally expect to parse over 100 KB per second.
+Throughput depends on the language, hardware, and number of passages in each string. To benchmark English from a checkout, run `node bin/fuzz_lang.js en 10000 42 --profile`. This times `parse()`, `osis()`, and `osis_and_indices()` together on 10,000 generated strings. The profiler measures input in UTF-8 bytes (1 KB = 1,000 bytes) and excludes input generation and byte counting from the timing.
 
 ## Alternate Versification Systems
 
@@ -751,14 +771,9 @@ When using `<script>`s on the web, be sure to serve them with the `utf-8` charac
 
 ### Cross-Language Support
 
-Two files in `esm/lang` provide support for identifying translations in multiple languages at one time (e.g., "Matthew 2, Juan 1"). You can use this support if you don't know ahead of time what language someone might be using.
+For mixed-language text, [build a custom parser](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser-Languages#quick-start) with just the languages you need. This reduces the chance that an abbreviation will match the wrong book.
 
-The files are:
-
-1. `ascii.js`. Only supports characters in the set `[\x00-\x7f\u2000-\u206F]` (ASCII characters and certain punctuation marks like em-dashes). It runs about 12% slower than `en.js`, parsing around 140KB per second in the fuzz tester.
-2. `full.js`. Parse book names across all 50 languages. It runs about 30% slower than `en.js`, parsing around 110KB per second in the fuzz tester.
-
-Some features, such as psalm titles, are still English-only, even in these cross-language files.
+The bundled `full.js` covers 50 languages. `ascii.js` only recognizes book names written in unaccented Latin script. For example, it recognizes `Exodo 1:1` but misses `Éxodo 1:1`.
 
 ## Compatibility
 
@@ -774,35 +789,20 @@ The `js` folder contains an older version of this code (2.0.1) and supports much
 
 ## Building
 
-The BCV Parser uses the following projects (none of them is necessary unless you want to edit the source files or run tests) as dev dependencies:
+The package comes prebuilt. For development, use Node.js 24 or later and run `npm install` once from the repository root.
 
-* [esbuild](https://esbuild.github.io/) to package the files.
-* [Jasmine 5.5.0](https://jasmine.github.io/) for the testing framework.
-* [Peggy](https://github.com/peggyjs/peggy) for the parsing grammar.
-* [Grex](https://github.com/pemistahl/grex) for optimizing generated regular expressions.
+After editing `src/`, rebuild the parser and run the tests from the same directory.
+
+```sh
+sh bin/build_core.sh
+npm test
+```
+
+The build compiles the grammar with Peggy, bundles the parser with esbuild into `esm/bcv_parser.js`, and copies the TypeScript declarations to `types/`. The language modules and prebuilt CommonJS bundles stay unchanged.
 
 ### Language Data
 
-Language data lives in [Bible Passage Reference Parser Languages](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser-Languages). The current repo consumes built language modules from there.
-
-#### Building a Language
-
-To build one language in this repo, copy/rename a language module from the external repo into `esm/lang`, then build CJS:
-
-```shell
-cd bin
-sh build_lang.sh <repo_lang_code> <external_repo_path> <external_lang_code>
-```
-
-Example:
-
-```shell
-sh build_lang.sh en /path/to/Bible-Passage-Reference-Parser-Languages eng
-```
-
-#### Running Tests
-
-If you have dev dependencies installed, the easiest way to run all tests is to use `npm run test`, which takes a few seconds. You can also use `npx jasmine test/*.spec.*`.
+Use [Bible Passage Reference Parser Languages](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser-Languages) to edit book names, build a language module, or create a standalone parser for multiple languages. See [Supported Languages](#supported-languages) for the modules included here.
 
 ## Purpose
 
@@ -822,7 +822,9 @@ This repo is feature-complete at its core job now that language data lives (most
 
 ## Changelog
 
-December 4, 2026 (4.1.0-beta). Fixed Chinese language parsing (#71), thanks to [thomaszhang2661](https://github.com/thomaszhang2661). Fixed several other language-specific regressions from 3 to 4. 4.1.0 should release in January 2027.
+December 14, 2026 (4.1.0-beta2). Improved support for Asian languages, especially Korean, by supporting number prefixes and suffixes. Rebuilt the cross-language parsers. Fixed several bugs. Removed Jasmine dependency and updated other dependencies. 4.1.0 should release in January 2027.
+
+December 4, 2026 (4.1.0-beta). Fixed Chinese language parsing (#71), thanks to [thomaszhang2661](https://github.com/thomaszhang2661). Fixed several other language-specific regressions from 3 to 4.
 
 October 17, 2026 (4.1.0-alpha). Added `psalm_title_strategy` to let you distinguish between explicit Psalm title references compared to verse 1, even when the translation doesn't.
 

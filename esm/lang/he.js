@@ -170,7 +170,7 @@ var bcv_regexps = class {
             osis: ["Ps"],
             testament: "oa",
             testament_books: { Ps: "oa" },
-            regexp: /(?:^|(?<=[^\p{L}]))((?:Tehillim|מזמורים|תהילים|Ps))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Tehillim|מזמורים|Psalms|תהי?לים|Ps(?:alm)?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["PrAzar"],
@@ -191,6 +191,11 @@ var bcv_regexps = class {
             osis: ["SgThree"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:שירת\s*שלושת\s*הנערים\s*בכבשן|SgThree))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Song"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(The\s*Song\s*of\s*Songs)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Song"],
@@ -301,11 +306,6 @@ var bcv_regexps = class {
             osis: ["3John"],
             testament: "n",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:א(?:גרתו\s*השלישית\s*של\s*יוחנן\s*השליח?|יגרת\s*יוחנן\s*השלישית)|השלישית\s*יוחנן|Yochanan\s*III|3John))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-          },
-          {
-            osis: ["John"],
-            testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))((?:הבשורה\s*על[\s*\-]פי\s*יוחנן|(?:Yochana|Joh)n|יוחנן))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Acts"],
@@ -441,6 +441,186 @@ var bcv_regexps = class {
             osis: ["1Macc"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:ספר\s*מקבים\s*א['’]|חשמונאים\s*א['’]|מקבים\s*א|1Macc))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Pet"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(הראשונה\s*(?:של\s*|ל)כיפא)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Pet"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(השני(?:יה\s*של\s*|ה\s*ל)כיפא)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(הראשונה\s*(?:של\s*|ל)יוחנן)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(השני(?:יה\s*של\s*|ה\s*ל)יוחנן)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["3John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(השלישית\s*(?:של\s*|ל)יוחנן)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:הבשורה\s*על[\s*\-]פי\s*יוחנן|(?:Yochana|Joh)n|יוחנן))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Judg"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Judges|שפטים))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Cor"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(השניה\s*אל\s*הקורינתים)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Thess"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(השניה\s*אל\s*התסלוניקים)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Tim"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(השניה\s*אל\s*טימותיאוס)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Gen"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Genesis)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Exod"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Exodus)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Lev"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Leviticus)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Num"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Numbers)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Deut"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Deuteronomy)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Josh"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Joshua)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Sam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1\s*Samuel)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Sam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(2\s*Samuel)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Kgs"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1\s*Kings)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Kgs"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(2\s*Kings)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Isa"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Isaiah)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jer"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Jeremiah)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Ezek"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Ezekiel)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hos"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Hosea)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Obad"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Obadiah)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Mic"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Micah)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Nah"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Nahum)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hab"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Habakkuk)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Zeph"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Zephaniah)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hag"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Haggai)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Prov"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Proverbs)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Lam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Lamentations)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Eccl"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Ecclesiastes)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Neh"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Nehemiah)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Chr"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1\s*Chronicles)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Chr"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(2\s*Chronicles)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           }
         ];
   }

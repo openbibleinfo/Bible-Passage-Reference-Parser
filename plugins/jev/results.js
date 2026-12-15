@@ -1,5 +1,4 @@
-// The compact API keeps BCV's array and required fields. Internal resolution
-// thresholds govern discourse updates, not whether callers can see AI guesses.
+// The compact API keeps BCV's array and required fields. Internal resolution thresholds govern discourse updates, not whether callers can see AI guesses.
 export function citationConfidence(entry) {
   return entry.decisions?.classification?.probabilities?.BIBLE_REFERENCE;
 }

@@ -25,8 +25,7 @@ export function validateAnswers(questions, response) {
   return response.answers;
 }
 
-// One HTTP call for the supplied remote questions; no implicit retries.
-// Experiment accounting and logging live outside this production transport.
+// One HTTP call for the supplied remote questions; no implicit retries. Experiment accounting and logging live outside this production transport.
 export class JevClient {
   constructor({ api_key, endpoint = ENDPOINT, model, fetch = globalThis.fetch, timeout_ms = 60000 } = {}) {
     let url;

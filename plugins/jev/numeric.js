@@ -2,15 +2,13 @@ import { choice } from './decisions.js';
 import { branches, chooseInterpretation, hierarchyQuestions } from './hierarchy.js';
 import { parseReference } from './resolver.js';
 
-// Address parts are inferred directly from the selected expression and context.
-// Offering all valid numerical positions avoids a phrase grammar or restricted book list.
+// Address parts are inferred directly from the selected expression and context. Offering all valid numerical positions avoids a phrase grammar or restricted book list.
 export function numericQuestions(chapters) {
   const tables = Object.values(chapters);
   // Trailing zero entries are chapters disabled by the testaments option; they are not offered.
   const chapterMaximum = Math.max(...tables.map(table => table.findLastIndex(Boolean) + 1));
   const verseMaximum = Math.max(...tables.flat());
-  // A one-chapter book fixes its chapter structurally: the client answers a
-  // single-option question locally, without a paid request.
+  // A one-chapter book fixes its chapter structurally: the client answers a single-option question locally, without a paid request.
   const numbers = (prefix, maximum, label) => Object.fromEntries([
     ...Array.from({ length: maximum }, (_, i) => [`${prefix}_${i + 1}`, `${label} ${i + 1}`]),
     ...(prefix === 'chapter' && maximum === 1 ? [] : [['UNRESOLVED', 'This address part is not justified or does not apply']])
@@ -31,8 +29,7 @@ export function listCountQuestion() {
   });
 }
 
-// Membership depends on the expression, not on nearby independent citations.
-// Keep surrounding context for address inference, where it is actually needed.
+// Membership depends on the expression, not on nearby independent citations. Keep surrounding context for address inference, where it is actually needed.
 export function listCountEvidence(evidence) {
   return { span: evidence.span,
     instructions: 'Count only members written in span. Book/chapter qualifiers supply shared locations, not additional targets. No other expressions are part of this list.' };
@@ -84,8 +81,7 @@ async function listAddressAnswers({ evidence, chapters, length, askMany }) {
       instructions: `${evidence.instructions ?? ''}\nEach question identifies one member of span in written order. Keep the complete span as context. Inherit shared book/chapter and verse/chapter wording where justified. Treat an explicitly connected range as one member. Never fill gaps between separate members or copy another member's endpoint.` }, questions);
     for (const [name, answer] of Object.entries(answers)) owners[name].member.answers[owners[name].field] = answer;
   };
-  // A member's book is read from the shared span and prose, not from its shape,
-  // so both are asked together; books of unsupported shapes are discarded.
+  // A member's book is read from the shared span and prose, not from its shape, so both are asked together; books of unsupported shapes are discarded.
   await runStage(() => ({ scope: hierarchy.scope, book: hierarchy.book }));
   for (const member of members) if (!['book', 'chapter', 'chapter_range', 'verse', 'range'].includes(member.answers.scope.choice)) delete member.answers.book;
   await runStage(member => {

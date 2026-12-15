@@ -31,8 +31,8 @@ public validate_ref(translations: TranslationSequenceInterface[] | null | undefi
 			messages.translation_invalid.push(translation);
 			continue;
 		}
-		// Not a fatal error because we assume that translations match the default unless we know differently. But we still record it because we may want to know about it later. Translations in `alternates` get generated on-demand.
-		if (!this.translations.aliases[translation.system]) {
+		// The alias has already been resolved. A system such as "vulgate" (LXX) doesn't need to have an alias of its own.
+		if (!Object.prototype.hasOwnProperty.call(this.translations.systems, translation.system)) {
 			translation.system = "current";
 			messages.translation_unknown ??= [];
 			messages.translation_unknown.push(translation);

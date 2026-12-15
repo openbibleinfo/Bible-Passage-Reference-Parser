@@ -1,4 +1,4 @@
-import type { BCVParserOptions, BCVRegExpsInterface, BCVTranslationsInterface } from "./types";
+import type { BCVParserOptions, BCVRegExpsInterface, BCVTranslationsInterface } from "./types.js";
 
 export type GrammarOptions = BCVParserOptions["grammar"];
 

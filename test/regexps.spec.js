@@ -1,4 +1,5 @@
-"use strict";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { bcv_parser } from "../esm/bcv_parser.js";
 import * as lang from "../esm/lang/en.js";
 
@@ -60,7 +61,7 @@ describe("Testament overlap", () => {
 			["a", "a", true]
 		];
 		for (const [testaments, book_testament, result] of conditions) {
-			expect(p.regexps_manager.has_testament_overlap(testaments, book_testament)).toEqual(result);
+			assert.deepEqual(p.regexps_manager.has_testament_overlap(testaments, book_testament), result);
 		}
 	});
 	it("should filter testament overlaps correctly", () => {
@@ -148,7 +149,7 @@ describe("Testament overlap", () => {
 		];
 		for (const [testaments, book_type, result] of conditions) {
 			let book_object = book_objects[book_type];
-			expect(p.regexps_manager.get_testament_overlap(testaments, book_object)).toEqual(result);
+			assert.deepEqual(p.regexps_manager.get_testament_overlap(testaments, book_object), result);
 		}
 	});
 });
@@ -327,7 +328,7 @@ describe("Adjusting books", () => {
 				p.set_options({ testaments });
 			}
 			for (const [input, output] of conditions) {
-				expect(p.parse(input).osis_and_indices()).toEqual(output);
+				assert.deepEqual(p.parse(input).osis_and_indices(), output);
 			}
 		}
 	});
@@ -339,19 +340,19 @@ describe("Pre-book sequences", () =>{
 		p = new bcv_parser(lang);
 	});
 	it("should allow `number:` to precede non-numeric books", () => {
-		expect(p.parse("1:Jn 5").osis()).toEqual("John.5");
-		expect(p.parse("Mt1:2 Jn 5").osis()).toEqual("Matt.1.2,John.5");
-		expect(p.parse("Mt1:2Jn 5").osis()).toEqual("Matt.1.2,John.5");
-		expect(p.parse("Mt1:1-2Jn 5").osis()).toEqual("Matt.1.1-2John.1.5");
+		assert.equal(p.parse("1:Jn 5").osis(), "John.5");
+		assert.equal(p.parse("Mt1:2 Jn 5").osis(), "Matt.1.2,John.5");
+		assert.equal(p.parse("Mt1:2Jn 5").osis(), "Matt.1.2,John.5");
+		assert.equal(p.parse("Mt1:1-2Jn 5").osis(), "Matt.1.1-2John.1.5");
 	});
 	it("shouldn't allow `number:` to precede non-numeric books", () => {
-		expect(p.parse("1.2Jn 5").osis()).toEqual("2John.1.5");
-		expect(p.parse("1:2Jn 5").osis()).toEqual("");
-		expect(p.parse("Matt 1:Second John 5").osis()).toEqual("Matt.1,2John.1.5");
-		expect(p.parse("1:Second John 5").osis()).toEqual("2John.1.5");
-		expect(p.parse("1:2 Jn 5").osis()).toEqual("John.5");
-		expect(p.parse(":2Jn 5").osis()).toEqual("2John.1.5");
-		expect(p.parse("12Jn 5").osis()).toEqual("");
+		assert.equal(p.parse("1.2Jn 5").osis(), "2John.1.5");
+		assert.equal(p.parse("1:2Jn 5").osis(), "");
+		assert.equal(p.parse("Matt 1:Second John 5").osis(), "Matt.1,2John.1.5");
+		assert.equal(p.parse("1:Second John 5").osis(), "2John.1.5");
+		assert.equal(p.parse("1:2 Jn 5").osis(), "John.5");
+		assert.equal(p.parse(":2Jn 5").osis(), "2John.1.5");
+		assert.equal(p.parse("12Jn 5").osis(), "");
 	});
 });
 
@@ -361,36 +362,36 @@ describe("Adding books at runtime", () => {
 		p = new bcv_parser(lang);
 	});
 	it("should reject bad array arguments", () => {
-		expect(() => p.add_books(null)).toThrowMatching(add_books_throw_matcher);
-		expect(() => p.add_books("")).toThrowMatching(add_books_throw_matcher);
-		expect(() => p.add_books()).toThrowMatching(add_books_throw_matcher);
-		expect(() => p.add_books({})).toThrowMatching(add_books_throw_matcher);
+		assert.throws(() => p.add_books(null), add_books_throw_matcher);
+		assert.throws(() => p.add_books(""), add_books_throw_matcher);
+		assert.throws(() => p.add_books(), add_books_throw_matcher);
+		assert.throws(() => p.add_books({}), add_books_throw_matcher);
 	});
 	it("should reject bad regexp arguments", () => {
-		expect(() => p.add_books({books: [{ regexp: "" }]})).toThrowMatching(add_books_throw_matcher);
-		expect(() => p.add_books({books: [null]})).toThrowMatching(add_books_throw_matcher);
+		assert.throws(() => p.add_books({books: [{ regexp: "" }]}), add_books_throw_matcher);
+		assert.throws(() => p.add_books({books: [null]}), add_books_throw_matcher);
 	});
 	it("should reject bad pre/post arguments", () => {
-		expect(() => p.add_books({books: [{ pre_regexp: "" }]})).toThrowMatching(add_books_throw_matcher);
-		expect(() => p.add_books({books: [{ post_regexp: null }]})).toThrowMatching(add_books_throw_matcher);
+		assert.throws(() => p.add_books({books: [{ pre_regexp: "" }]}), add_books_throw_matcher);
+		assert.throws(() => p.add_books({books: [{ post_regexp: null }]}), add_books_throw_matcher);
 	});
 	it("should reject bad book arguments", () => {
-		expect(() => p.add_books({books: [{ regexp: /Q/, osis: ["Q"] }]})).toThrowMatching(add_books_throw_matcher);
-		expect(() => p.add_books({books: [{ regexp: /Q/, osis: null }]})).toThrowMatching(add_books_throw_matcher);
-		expect(() => p.add_books({books: [{ regexp: /Q/, osis: [null] }]})).toThrowMatching(add_books_throw_matcher);
+		assert.throws(() => p.add_books({books: [{ regexp: /Q/, osis: ["Q"] }]}), add_books_throw_matcher);
+		assert.throws(() => p.add_books({books: [{ regexp: /Q/, osis: null }]}), add_books_throw_matcher);
+		assert.throws(() => p.add_books({books: [{ regexp: /Q/, osis: [null] }]}), add_books_throw_matcher);
 	});
 	it("should process a non-number book", () => {
-		expect(p.add_books({books: [{ regexp: /Q/, osis: ["Gen", "Matt"] }]})).toBeUndefined();
+		assert.equal(p.add_books({books: [{ regexp: /Q/, osis: ["Gen", "Matt"] }]}), undefined);
 	});
 	it("should get the right testaments", () => {
-		expect(p.regexps_manager.get_book_testaments({osis:["Matt", "Gen"], regexp: /Q1/})).toEqual({ testament_books: {"Gen": "o", "Matt": "n"}, has_number_book: false, testament: "on" });
-		expect(p.regexps_manager.get_book_testaments({osis: ["Matt", "Ps"], regexp: /Q1/})).toEqual({ testament_books: {"Ps": "oa", "Matt": "n"}, has_number_book: false, testament: "ona" });
-		expect(p.regexps_manager.get_book_testaments({osis: ["2Cor"], regexp: /Q1/})).toEqual({ testament_books: {"2Cor": "n"}, has_number_book: true, testament: "n" });
-		expect(p.regexps_manager.get_book_testaments({osis: ["2Cor"], regexp: /Q/})).toEqual({ testament_books: {"2Cor": "n"}, has_number_book: false, testament: "n" });
+		assert.deepEqual(p.regexps_manager.get_book_testaments({osis:["Matt", "Gen"], regexp: /Q1/}), { testament_books: {"Gen": "o", "Matt": "n"}, has_number_book: false, testament: "on" });
+		assert.deepEqual(p.regexps_manager.get_book_testaments({osis: ["Matt", "Ps"], regexp: /Q1/}), { testament_books: {"Ps": "oa", "Matt": "n"}, has_number_book: false, testament: "ona" });
+		assert.deepEqual(p.regexps_manager.get_book_testaments({osis: ["2Cor"], regexp: /Q1/}), { testament_books: {"2Cor": "n"}, has_number_book: true, testament: "n" });
+		assert.deepEqual(p.regexps_manager.get_book_testaments({osis: ["2Cor"], regexp: /Q/}), { testament_books: {"2Cor": "n"}, has_number_book: false, testament: "n" });
 	});
 	it("should get the right regexps", () => {
-		expect(p.regexps_manager.get_book_pattern_regexps({ regexp: /Q/ }, { has_number_book: false})).toEqual({ pre_regexp: /(?:^|(?<=[^\p{L}]))/gu, regexp: /Q/, post_regexp: /(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/gu });
-		expect(p.regexps_manager.get_book_pattern_regexps({ regexp: /Q/ }, { has_number_book: true})).toEqual({ pre_regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))/gu, regexp: /Q/, post_regexp: /(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/gu });
+		assert.deepEqual(p.regexps_manager.get_book_pattern_regexps({ regexp: /Q/ }, { has_number_book: false}), { pre_regexp: /(?:^|(?<=[^\p{L}]))/gu, regexp: /Q/, post_regexp: /(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/gu });
+		assert.deepEqual(p.regexps_manager.get_book_pattern_regexps({ regexp: /Q/ }, { has_number_book: true}), { pre_regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))/gu, regexp: /Q/, post_regexp: /(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/gu });
 	});
 	it("should add it to the right position", () => {
 		p.set_options({ testaments: "o" });
@@ -398,49 +399,49 @@ describe("Adding books at runtime", () => {
 		const original_books_length = p.regexps.books.length;
 
 		p.add_books({ books: [{ regexp: /Q1/, osis: ["Matt"] }] });
-		expect(p.regexps.all_books.length).toEqual(original_length + 1);
-		expect(/Q1/.test(p.regexps.all_books[0].regexp.source)).toBeTrue();
-		expect(p.regexps.books.length).toEqual(original_books_length);
+		assert.deepEqual(p.regexps.all_books.length, original_length + 1);
+		assert.equal(/Q1/.test(p.regexps.all_books[0].regexp.source), true);
+		assert.deepEqual(p.regexps.books.length, original_books_length);
 
 		p.add_books({ books: [
 			{ regexp: /Q2/, osis: ["1Esd"], insert_at: "end" },
 			{ regexp: /Q3/, osis: ["Ps"], insert_at: "end" }
 		]});
-		expect(p.regexps.all_books.length).toEqual(original_length + 3);
-		expect(p.regexps.books.length).toEqual(original_books_length + 1);
-		expect(/Q2/.test(p.regexps.all_books[original_length + 1].regexp.source)).toBeTrue();
-		expect(/Q3/.test(p.regexps.all_books[original_length + 2].regexp.source)).toBeTrue();
+		assert.deepEqual(p.regexps.all_books.length, original_length + 3);
+		assert.deepEqual(p.regexps.books.length, original_books_length + 1);
+		assert.equal(/Q2/.test(p.regexps.all_books[original_length + 1].regexp.source), true);
+		assert.equal(/Q3/.test(p.regexps.all_books[original_length + 2].regexp.source), true);
 
 		p.add_books({ books: [{ regexp: /1Cor/, osis: ["Mal"], insert_at: "Mal" }] });
-		expect(p.regexps.all_books.length).toEqual(original_length + 4);
+		assert.deepEqual(p.regexps.all_books.length, original_length + 4);
 		for (const [i, book] of p.regexps.all_books.entries()) {
 			if (book.osis.join(",") !== "Mal") {
 				continue;
 			}
-			expect(/1Cor/.test(book.regexp.source)).toBeTrue();
-			expect(p.regexps.all_books[i + 1].osis.join(",")).toEqual("Mal");
+			assert.equal(/1Cor/.test(book.regexp.source), true);
+			assert.equal(p.regexps.all_books[i + 1].osis.join(","), "Mal");
 			break;
 		}
 
 		// This one's tricky. Because the regular `1Esd` pattern appears before this new one, if the Aprocrypha is active, it will be parsed as `1Esd`. If the Apocrypha isn't active, it'll be parsed as `Mal`.
 		p.add_books({ books: [{ regexp: /1Esd/, osis: ["Mal"], insert_at: "end" }] });
 
-		expect(p.parse("Q1 1:6").osis()).toEqual("");
-		expect(p.parse("Q2 1:6").osis()).toEqual("");
-		expect(p.parse("Q3 1:6").osis()).toEqual("Ps.1.6");
-		expect(p.parse("1Cor 1:6").osis()).toEqual("Mal.1.6");
-		expect(p.parse("1Esd 1:6").osis()).toEqual("Mal.1.6");
+		assert.equal(p.parse("Q1 1:6").osis(), "");
+		assert.equal(p.parse("Q2 1:6").osis(), "");
+		assert.equal(p.parse("Q3 1:6").osis(), "Ps.1.6");
+		assert.equal(p.parse("1Cor 1:6").osis(), "Mal.1.6");
+		assert.equal(p.parse("1Esd 1:6").osis(), "Mal.1.6");
 
 		p.set_options({ testaments: "ona" });
-		expect(p.parse("Q1 1:6").osis()).toEqual("Matt.1.6");
-		expect(p.parse("Q2 1:6").osis()).toEqual("1Esd.1.6");
-		expect(p.parse("Q3 1:6").osis()).toEqual("Ps.1.6");
-		expect(p.parse("1Cor 1:6").osis()).toEqual("Mal.1.6");
-		expect(p.parse("1Esd 1:6").osis()).toEqual("1Esd.1.6");
+		assert.equal(p.parse("Q1 1:6").osis(), "Matt.1.6");
+		assert.equal(p.parse("Q2 1:6").osis(), "1Esd.1.6");
+		assert.equal(p.parse("Q3 1:6").osis(), "Ps.1.6");
+		assert.equal(p.parse("1Cor 1:6").osis(), "Mal.1.6");
+		assert.equal(p.parse("1Esd 1:6").osis(), "1Esd.1.6");
 	});
 	it("should handle Psalm 151", () => {
 		p.add_books({ books: [{ regexp: /Ps151\.1/, osis: ["Matt"] }] });
-		expect(p.parse("Ps151.1.1").osis()).toEqual("Matt.1");
+		assert.equal(p.parse("Ps151.1.1").osis(), "Matt.1");
 	});
 });
 
@@ -450,47 +451,47 @@ describe("Grammar options", () => {
 		p = new bcv_parser(lang);
 	});
 	it("should handle explicit chapters", () => {
-		expect(p.parse("Genesis 2:5; 15").osis()).toEqual("Gen.2.5,Gen.2.15");
-		expect(p.parse("Genesis 2:5, 15").osis()).toEqual("Gen.2.5,Gen.2.15");
+		assert.equal(p.parse("Genesis 2:5; 15").osis(), "Gen.2.5,Gen.2.15");
+		assert.equal(p.parse("Genesis 2:5, 15").osis(), "Gen.2.5,Gen.2.15");
 		p.set_options({
 			grammar: {
 				c_sep_us: /^; /
 			}
 		});
-		expect(p.parse("Genesis 2:5; 15").osis()).toEqual("Gen.2.5,Gen.15");
-		expect(p.parse("Genesis 2:5-6; 15-16").osis()).toEqual("Gen.2.5-Gen.2.6,Gen.15-Gen.16");
-		expect(p.parse("Genesis 2:5-6; (15-16)").osis()).toEqual("Gen.2.5-Gen.2.6,Gen.15-Gen.16");
-		expect(p.parse("Genesis 2:5-6, (15-16; 19-20)").osis()).toEqual("Gen.2.5-Gen.2.6,Gen.2.15-Gen.2.16,Gen.19-Gen.20");
-		expect(p.parse("Genesis 2:5-6, (; 15-16; 19-20)").osis()).toEqual("Gen.2.5-Gen.2.6,Gen.15-Gen.16,Gen.19-Gen.20");
-		expect(p.parse("Genesis 2:5, 15").osis()).toEqual("Gen.2.5,Gen.2.15");
+		assert.equal(p.parse("Genesis 2:5; 15").osis(), "Gen.2.5,Gen.15");
+		assert.equal(p.parse("Genesis 2:5-6; 15-16").osis(), "Gen.2.5-Gen.2.6,Gen.15-Gen.16");
+		assert.equal(p.parse("Genesis 2:5-6; (15-16)").osis(), "Gen.2.5-Gen.2.6,Gen.15-Gen.16");
+		assert.equal(p.parse("Genesis 2:5-6, (15-16; 19-20)").osis(), "Gen.2.5-Gen.2.6,Gen.2.15-Gen.2.16,Gen.19-Gen.20");
+		assert.equal(p.parse("Genesis 2:5-6, (; 15-16; 19-20)").osis(), "Gen.2.5-Gen.2.6,Gen.15-Gen.16,Gen.19-Gen.20");
+		assert.equal(p.parse("Genesis 2:5, 15").osis(), "Gen.2.5,Gen.2.15");
 	});
 	it("should allow space-sensitive commas", () => {
 		p.set_options({punctuation_strategy: "eu"});
-		expect(p.parse("Matt 1, 3").osis()).toEqual("Matt.1.3");
-		expect(p.parse("Matt 1,3").osis()).toEqual("Matt.1.3");
-		expect(p.parse("Matt 1, 3-4, 6").osis()).toEqual("Matt.1.3-Matt.4.6");
+		assert.equal(p.parse("Matt 1, 3").osis(), "Matt.1.3");
+		assert.equal(p.parse("Matt 1,3").osis(), "Matt.1.3");
+		assert.equal(p.parse("Matt 1, 3-4, 6").osis(), "Matt.1.3-Matt.4.6");
 		p.set_options({
 			grammar: {
 				cv_sep_eu: /^,(?!\s)/,
 				c_sep_eu: /^,\s+/
 			}
 		});
-		expect(p.parse("Matt 1, 3").osis()).toEqual("Matt.1,Matt.3");
-		expect(p.parse("Matt 1,1, 3").osis()).toEqual("Matt.1.1,Matt.3");
-		expect(p.parse("Matt 1,3").osis()).toEqual("Matt.1.3");
-		expect(p.parse("Matt 1,1,3").osis()).toEqual("Matt.1.1");
-		expect(p.parse("Matt 1, 3-4, 6").osis()).toEqual("Matt.1,Matt.3-Matt.4,Matt.6");
+		assert.equal(p.parse("Matt 1, 3").osis(), "Matt.1,Matt.3");
+		assert.equal(p.parse("Matt 1,1, 3").osis(), "Matt.1.1,Matt.3");
+		assert.equal(p.parse("Matt 1,3").osis(), "Matt.1.3");
+		assert.equal(p.parse("Matt 1,1,3").osis(), "Matt.1.1");
+		assert.equal(p.parse("Matt 1, 3-4, 6").osis(), "Matt.1,Matt.3-Matt.4,Matt.6");
 		p.set_options({punctuation_strategy: "us"});
-		expect(p.parse("Matt 1, 3").osis()).toEqual("Matt.1,Matt.3");
-		expect(p.parse("Matt 1,1, 3").osis()).toEqual("Matt.1,Matt.1,Matt.3");
-		expect(p.parse("Matt 1,3").osis()).toEqual("Matt.1,Matt.3");
-		expect(p.parse("Matt 1,1,3").osis()).toEqual("Matt.1,Matt.1,Matt.3");
+		assert.equal(p.parse("Matt 1, 3").osis(), "Matt.1,Matt.3");
+		assert.equal(p.parse("Matt 1,1, 3").osis(), "Matt.1,Matt.1,Matt.3");
+		assert.equal(p.parse("Matt 1,3").osis(), "Matt.1,Matt.3");
+		assert.equal(p.parse("Matt 1,1,3").osis(), "Matt.1,Matt.1,Matt.3");
 		p.set_options({punctuation_strategy: "eu"});
-		expect(p.parse("Matt 1, 3, 4,2, 5, 6-8, 10,2-11, 12,3-14,2, 15").osis()).toEqual("Matt.1,Matt.3,Matt.4.2,Matt.5-Matt.8,Matt.10.2-Matt.10.11,Matt.12.3-Matt.14.2,Matt.15");
-		expect(p.parse("Matt 1,3-6,8").osis()).toEqual("Matt.1.3-Matt.6.8");
-		expect(p.parse("Matt 1, 3-6,8").osis()).toEqual("Matt.1,Matt.3.1-Matt.6.8");
-		expect(p.parse("Matt 1,3").osis()).toEqual("Matt.1.3");
-		expect(p.parse("Matt 1, 3-4, 6").osis()).toEqual("Matt.1,Matt.3-Matt.4,Matt.6");
+		assert.equal(p.parse("Matt 1, 3, 4,2, 5, 6-8, 10,2-11, 12,3-14,2, 15").osis(), "Matt.1,Matt.3,Matt.4.2,Matt.5-Matt.8,Matt.10.2-Matt.10.11,Matt.12.3-Matt.14.2,Matt.15");
+		assert.equal(p.parse("Matt 1,3-6,8").osis(), "Matt.1.3-Matt.6.8");
+		assert.equal(p.parse("Matt 1, 3-6,8").osis(), "Matt.1,Matt.3.1-Matt.6.8");
+		assert.equal(p.parse("Matt 1,3").osis(), "Matt.1.3");
+		assert.equal(p.parse("Matt 1, 3-4, 6").osis(), "Matt.1,Matt.3-Matt.4,Matt.6");
 	});
 	it("should handle setting keys", () => {
 

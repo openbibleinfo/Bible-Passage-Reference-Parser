@@ -1,15 +1,46 @@
-"use strict";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { bcv_parser } from "../esm/bcv_parser.js";
 import * as lang from "../esm/lang/en.js";
+import * as tr from "../esm/lang/tr.js";
 
 describe("Instantiation", () => {
 	it("should load", () => {
-		expect(() => new bcv_parser(lang)).not.toThrow();
+		assert.doesNotThrow(() => new bcv_parser(lang));
 	});
 	it("should require a valid argument to the constructor", () => {
-		expect(() => new bcv_parser()).toThrow();
-		expect(() => new bcv_parser("")).toThrow();
-		expect(() => new bcv_parser({"grammar": {}, "regexps": {}, "translations": {}})).toThrowMatching((err) => /TypeError/.test(err));
+		assert.throws(() => new bcv_parser());
+		assert.throws(() => new bcv_parser(""));
+		assert.throws(() => new bcv_parser({"grammar": {}, "regexps": {}, "translations": {}}), (err) => /TypeError/.test(err));
+	});
+});
+
+describe("Localized book titles", () => {
+	it("supports Douay-Rheims (DRA) numbering with add_books() on one instance", () => {
+		const ordinary = new bcv_parser(lang);
+		const dra = new bcv_parser(lang);
+		assert.equal(dra.parse("1 Kings 3:4").osis(), "1Kgs.3.4");
+		dra.add_books({ books: [
+			{ osis: ["1Sam"], regexp: /1\s+Kings/ },
+			{ osis: ["2Sam"], regexp: /2\s+Kings/ }
+		] });
+
+		for (const [number, book] of [[1, "1Sam"], [2, "2Sam"], [3, "1Kgs"], [4, "2Kgs"]]) {
+			const input = `${number} Kings 3:4`;
+			assert.deepEqual(dra.parse(input).osis_and_indices(), [
+				{ osis: `${book}.3.4`, translations: [""], indices: [0, input.length] }
+			]);
+		}
+		for (const [name, book] of [["1 Samuel", "1Sam"], ["2 Samuel", "2Sam"], ["1 Kings", "1Kgs"], ["2 Kings", "2Kgs"]]) {
+			assert.equal(ordinary.parse(`${name} 3:4`).osis(), `${book}.3.4`);
+		}
+		assert.equal(new bcv_parser(lang).parse("1 Kings 3:4").osis(), "1Kgs.3.4");
+	});
+
+	it("distinguishes Turkish Genesis from Deuteronomy", () => {
+		const turkish = new bcv_parser(tr);
+		assert.equal(turkish.parse("Tesniye 6:4").osis(), "Deut.6.4");
+		assert.equal(turkish.parse("Tekvin 1:1").osis(), "Gen.1.1");
 	});
 });
 
@@ -19,22 +50,22 @@ describe("Pre-parsing", () => {
 		p = new bcv_parser(lang);
 	});
 	it("should be defined", () => {
-		expect(p).toBeDefined();
+		assert.notEqual(p, undefined);
 	});
 	it("should have book regexps", () => {
-		expect(p.regexps.books[0].osis).toEqual(["Gen"]);
-		expect(p.regexps.escaped_passage).toBeDefined();
+		assert.deepEqual(p.regexps.books[0].osis, ["Gen"]);
+		assert.notEqual(p.regexps.escaped_passage, undefined);
 	});
 	it("should reset itself", () => {
 		p.unknown_property = "string";
 		p.entities = [1];
 		p.options.book_alone_strategy = "hi";
 		p.reset();
-		expect(p.unknown_property).toEqual("string");
-		expect(p.entities).toEqual([]);
-		expect(p.passage.books).toEqual([]);
-		expect(p.passage.indices).toEqual([]);
-		expect(p.options.book_alone_strategy).toEqual("hi");
+		assert.equal(p.unknown_property, "string");
+		assert.deepEqual(p.entities, []);
+		assert.deepEqual(p.passage.books, []);
+		assert.deepEqual(p.passage.indices, []);
+		assert.equal(p.options.book_alone_strategy, "hi");
 	});
 	it("should reset itself when creating a new object", () => {
 		p.unknown_property = "string";
@@ -43,11 +74,11 @@ describe("Pre-parsing", () => {
 		p.options.nonexistent_option = "hi";
 		p.passage = null;
 		p = new bcv_parser(lang);
-		expect(p.unknown_property).toBeUndefined();
-		expect(p.entities).toEqual([]);
-		expect(p.passage).toBeTruthy();
-		expect(p.options.book_alone_strategy).not.toEqual("hi");
-		expect(p.options.nonexistent_option).toBeUndefined();
+		assert.equal(p.unknown_property, undefined);
+		assert.deepEqual(p.entities, []);
+		assert.ok(p.passage);
+		assert.notEqual(p.options.book_alone_strategy, "hi");
+		assert.equal(p.options.nonexistent_option, undefined);
 	});
 	it("should handle resetting options", () => {
 		p.options.book_alone_strategy = "hi";
@@ -57,101 +88,101 @@ describe("Pre-parsing", () => {
 			book_alone_strategy: "hi",
 			nonexistent_option: "hi"
 		});
-		expect(p.options.book_alone_strategy).toEqual("hi");
-		expect(p.options.nonexistent_option).toBeUndefined();
+		assert.equal(p.options.book_alone_strategy, "hi");
+		assert.equal(p.options.nonexistent_option, undefined);
 		p = new bcv_parser(lang);
-		expect(p.options.book_alone_strategy).not.toEqual("hi");
-		expect(p.options.nonexistent_option).toBeUndefined();
+		assert.notEqual(p.options.book_alone_strategy, "hi");
+		assert.equal(p.options.nonexistent_option, undefined);
 	});
 	it("should allow setting whether to include the Apocrypha via `set_options`", () => {
-		expect(p.options.testaments).toEqual("on");
+		assert.equal(p.options.testaments, "on");
 		p.set_options({
 			include_apocrypha: "unknown"
 		});
-		expect(p.options.testaments).toEqual("on");
+		assert.equal(p.options.testaments, "on");
 		p.set_options({
 			include_apocrypha: true
 		});
-		expect(p.options.testaments).toEqual("ona");
+		assert.equal(p.options.testaments, "ona");
 	});
 	it("should allow setting whether to include the Apocrypha via `include_apocrypha()`", () => {
-		expect(p.options.testaments).toEqual("on");
+		assert.equal(p.options.testaments, "on");
 		p.include_apocrypha("unknown");
-		expect(p.options.testaments).toEqual("on");
+		assert.equal(p.options.testaments, "on");
 		p.include_apocrypha(true);
-		expect(p.options.testaments).toEqual("ona");
+		assert.equal(p.options.testaments, "ona");
 	});
 	it("shouldn't allow changing to an unknown versification system", () => {
 		p.set_options({versification_system: "unknown"});
-		expect(p.options.versification_system).toEqual("default");
+		assert.equal(p.options.versification_system, "default");
 	});
 	it("should allow changing to the `vulgate` versification system and back again", () => {
 		p.set_options({
 			versification_system: "vulgate"
 		});
-		expect(p.options.versification_system).toEqual("vulgate");
-		expect(p.translations.systems["current"].chapters.Ps[118]).toEqual(7);
-		expect(p.parse("Ps 118:176").osis()).toEqual("Ps.118.176");
-		expect(p.parse("Ps 119:176").osis()).toEqual("");
-		expect(p.parse("Ps 151:1").osis()).toEqual("");
+		assert.equal(p.options.versification_system, "vulgate");
+		assert.equal(p.translations.systems["current"].chapters.Ps[118], 7);
+		assert.equal(p.parse("Ps 118:176").osis(), "Ps.118.176");
+		assert.equal(p.parse("Ps 119:176").osis(), "");
+		assert.equal(p.parse("Ps 151:1").osis(), "");
 		p.set_options({
 			versification_system: "default"
 		});
-		expect(p.options.versification_system).toEqual("default");
-		expect(p.translations.systems["current"].chapters.Ps[118]).toEqual(176);
-		expect(p.parse("Ps 118:176").osis()).toEqual("");
-		expect(p.parse("Ps 119:176").osis()).toEqual("Ps.119.176");
-		expect(p.parse("Ps 151:1").osis()).toEqual("");
+		assert.equal(p.options.versification_system, "default");
+		assert.equal(p.translations.systems["current"].chapters.Ps[118], 176);
+		assert.equal(p.parse("Ps 118:176").osis(), "");
+		assert.equal(p.parse("Ps 119:176").osis(), "Ps.119.176");
+		assert.equal(p.parse("Ps 151:1").osis(), "");
 	});
 	it("should allow the `vulgate` versification system to work with the Apocrypha", () => {
 		p.set_options({
 			versification_system: "vulgate",
 			include_apocrypha: true
 		});
-		expect(p.options.versification_system).toEqual("vulgate");
-		expect(p.translations.systems["current"].chapters.Ps[118]).toEqual(7);
-		expect(p.parse("Ps 118:176").osis()).toEqual("Ps.118.176");
-		expect(p.parse("Ps 119:176").osis()).toEqual("");
-		expect(p.parse("Ps 151:1").osis()).toEqual("Ps.151.1");
+		assert.equal(p.options.versification_system, "vulgate");
+		assert.equal(p.translations.systems["current"].chapters.Ps[118], 7);
+		assert.equal(p.parse("Ps 118:176").osis(), "Ps.118.176");
+		assert.equal(p.parse("Ps 119:176").osis(), "");
+		assert.equal(p.parse("Ps 151:1").osis(), "Ps.151.1");
 		p.set_options({
 			versification_system: "default"
 		});
-		expect(p.options.versification_system).toEqual("default");
-		expect(p.translations.systems["current"].chapters.Ps[118]).toEqual(176);
-		expect(p.parse("Ps 118:176").osis()).toEqual("");
-		expect(p.parse("Ps 119:176").osis()).toEqual("Ps.119.176");
-		expect(p.parse("Ps 151:1").osis()).toEqual("Ps.151.1");
+		assert.equal(p.options.versification_system, "default");
+		assert.equal(p.translations.systems["current"].chapters.Ps[118], 176);
+		assert.equal(p.parse("Ps 118:176").osis(), "");
+		assert.equal(p.parse("Ps 119:176").osis(), "Ps.119.176");
+		assert.equal(p.parse("Ps 151:1").osis(), "Ps.151.1");
 	});
 	it("should handle inline alternate versification systems", () => {
-		expect(p.parse("Matt 15 ESV, Matt 15 NIV, Matt 15").osis_and_translations()).toEqual([["Matt.15", "ESV"], ["Matt.15", "NIV"], ["Matt.15", ""]]);
-		expect(p.parse("Third John 15 ESV, Third John 15 NIV, Third John 15").osis_and_translations()).toEqual([["3John.1.15", "ESV"], ["3John.1.15", ""]]);
-		expect(p.parse("Third John 15 ESV, NIV, KJV").osis_and_translations()).toEqual([["3John.1.15", "ESV,NIV,KJV"]]);
-		expect(p.parse("Third John 15 NIV, KJV, ESV, ").osis_and_translations()).toEqual([["3John.1.15", "NIV,KJV,ESV"]]);
-		expect(p.parse("Third John 15 NIV, ESV, KJV").osis_and_translations()).toEqual([["3John.1.15", "NIV,ESV,KJV"]]);
+		assert.deepEqual(p.parse("Matt 15 ESV, Matt 15 NIV, Matt 15").osis_and_translations(), [["Matt.15", "ESV"], ["Matt.15", "NIV"], ["Matt.15", ""]]);
+		assert.deepEqual(p.parse("Third John 15 ESV, Third John 15 NIV, Third John 15").osis_and_translations(), [["3John.1.15", "ESV"], ["3John.1.15", ""]]);
+		assert.deepEqual(p.parse("Third John 15 ESV, NIV, KJV").osis_and_translations(), [["3John.1.15", "ESV,NIV,KJV"]]);
+		assert.deepEqual(p.parse("Third John 15 NIV, KJV, ESV, ").osis_and_translations(), [["3John.1.15", "NIV,KJV,ESV"]]);
+		assert.deepEqual(p.parse("Third John 15 NIV, ESV, KJV").osis_and_translations(), [["3John.1.15", "NIV,ESV,KJV"]]);
 	});
 	it("should create (promote) start books based on the default translation when a translation doesn't explicitly define them", () => {
-		expect(p.parse("Num 14-Deut 6 KJV").osis_and_translations()).toEqual([["Num.14-Deut.6", "KJV"]]);
+		assert.deepEqual(p.parse("Num 14-Deut 6 KJV").osis_and_translations(), [["Num.14-Deut.6", "KJV"]]);
 		p.set_options({
 			versification_system: "kjv"
 		});
-		expect(p.parse("Joshua 14:2-Judges 6 CEB").osis_and_translations()).toEqual([["Josh.14.2-Judg.6.40", "CEB"]]);
+		assert.deepEqual(p.parse("Joshua 14:2-Judges 6 CEB").osis_and_translations(), [["Josh.14.2-Judg.6.40", "CEB"]]);
 	});
 	it("should reset versification systems properly when switching among several systems", () => {
-		expect(p.parse("Ps 118:176").osis()).toEqual("");
-		expect(p.parse("Ps 119:176").osis()).toEqual("Ps.119.176");
-		expect(p.parse("3 John 15").osis()).toEqual("3John.1.15");
+		assert.equal(p.parse("Ps 118:176").osis(), "");
+		assert.equal(p.parse("Ps 119:176").osis(), "Ps.119.176");
+		assert.equal(p.parse("3 John 15").osis(), "3John.1.15");
 		p.set_options({
 			versification_system: "vulgate"
 		});
-		expect(p.parse("Ps 118:176").osis()).toEqual("Ps.118.176");
-		expect(p.parse("Ps 119:176").osis()).toEqual("");
-		expect(p.parse("3 John 15").osis()).toEqual("3John.1.15");
+		assert.equal(p.parse("Ps 118:176").osis(), "Ps.118.176");
+		assert.equal(p.parse("Ps 119:176").osis(), "");
+		assert.equal(p.parse("3 John 15").osis(), "3John.1.15");
 		p.set_options({
 			versification_system: "kjv"
 		});
-		expect(p.parse("Ps 118:176").osis()).toEqual("");
-		expect(p.parse("Ps 119:176").osis()).toEqual("Ps.119.176");
-		expect(p.parse("3 John 15").osis()).toEqual("");
+		assert.equal(p.parse("Ps 118:176").osis(), "");
+		assert.equal(p.parse("Ps 119:176").osis(), "Ps.119.176");
+		assert.equal(p.parse("3 John 15").osis(), "");
 	});
 	it("should allow adding a new versification system manually (but don't actually do it this way)", () => {
 		p.translations.systems.new_system = {
@@ -167,18 +198,18 @@ describe("Pre-parsing", () => {
 		p.set_options({
 			versification_system: "new_system"
 		});
-		expect(p.options.versification_system).toEqual("new_system");
-		expect(p.parse("Psalm 1:3").osis()).toEqual("Ps.1.3");
-		expect(p.parse("Ps 1:4").osis()).toEqual("");
-		expect(p.parse("Ps 2ff").osis()).toEqual("Ps.2-Ps.3");
-		expect(p.parse("Proverbs 2:3").osis()).toEqual("");
-		expect(p.parse("Ps 3-Proverbs 2:3").osis()).toEqual("Ps.3");
-		expect(p.parse("Ps 3\u2014Matt 2:7").osis()).toEqual("Ps.3-Matt.2");
-		expect(p.parse("Ps 3-Matt 2:8").osis()).toEqual("Ps.3-Matt.2");
-		expect(p.parse("Ps 3-Matt 4").osis()).toEqual("Ps.3-Matt.3");
+		assert.equal(p.options.versification_system, "new_system");
+		assert.equal(p.parse("Psalm 1:3").osis(), "Ps.1.3");
+		assert.equal(p.parse("Ps 1:4").osis(), "");
+		assert.equal(p.parse("Ps 2ff").osis(), "Ps.2-Ps.3");
+		assert.equal(p.parse("Proverbs 2:3").osis(), "");
+		assert.equal(p.parse("Ps 3-Proverbs 2:3").osis(), "Ps.3");
+		assert.equal(p.parse("Ps 3\u2014Matt 2:7").osis(), "Ps.3-Matt.2");
+		assert.equal(p.parse("Ps 3-Matt 2:8").osis(), "Ps.3-Matt.2");
+		assert.equal(p.parse("Ps 3-Matt 4").osis(), "Ps.3-Matt.3");
 	});
 	it("should handle two translations in a row", () => {
-		expect(p.parse("Matt 1,4 ESV 2-3 NIV").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Matt 1,4 ESV 2-3 NIV").osis_and_indices(), [
 			{
 				osis: "Matt.1,Matt.4",
 				translations: ["ESV"],
@@ -189,14 +220,14 @@ describe("Pre-parsing", () => {
 				indices: [13, 20]
 			}
 		]);
-		expect(p.parse("3 Jn 15 ESV 15 NIV").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("3 Jn 15 ESV 15 NIV").osis_and_indices(), [
 			{
 				osis: "3John.1.15",
 				translations: ["ESV"],
 				indices: [0, 11]
 			}
 		]);
-		expect(p.parse("3 Jn 15 NIV 15 ESV").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("3 Jn 15 NIV 15 ESV").osis_and_indices(), [
 			{
 				osis: "3John.1.15",
 				translations: ["ESV"],
@@ -208,50 +239,62 @@ describe("Pre-parsing", () => {
 		p.set_options({
 			versification_system: "new_system"
 		});
-		expect(p.translations.systems.new_system).not.toBeDefined();
+		assert.equal(p.translations.systems.new_system, undefined);
 	});
 	it("should handle control characters", () => {
-		expect(p.matcher.replace_control_characters(" hi ").length).toEqual(4);
+		assert.equal(p.matcher.replace_control_characters(" hi ").length, 4);
 		const test_string = " \x1ehi\x1e \r\n \x1f0\x1f\n\r\u00a0\x00\u001e\u2014\xa0\x1f\x1f";
 		const match_string = "  hi  \r\n  0 \n\r\u00a0\x00 \u2014\xa0  ";
 		const replaced_string = p.matcher.replace_control_characters(test_string);
-		expect(replaced_string.length).toEqual(test_string.length);
-		expect(escape(replaced_string)).toEqual(escape(match_string));
+		assert.deepEqual(replaced_string.length, test_string.length);
+		assert.deepEqual(escape(replaced_string), escape(match_string));
 	});
 	it("should handle non-Latin digits when asked", () => {
-		expect(p.parse("2 Peter \u0662:\u0663-\u0664").osis()).toEqual("");
+		assert.equal(p.parse("2 Peter \u0662:\u0663-\u0664").osis(), "");
 		p.set_options({
 			non_latin_digits_strategy: "replace"
 		});
-		expect(p.parse("2 Peter \u0662:\u0663-\u0664").osis()).toEqual("2Pet.2.3-2Pet.2.4");
+		assert.equal(p.parse("2 Peter \u0662:\u0663-\u0664").osis(), "2Pet.2.3-2Pet.2.4");
+	});
+	it("should replace non-Latin digits in both arguments of parse_with_context", () => {
+		assert.equal(p.parse_with_context("verse ١٦", "John 3").osis(), "");
+		p.set_options({ non_latin_digits_strategy: "replace" });
+		assert.deepEqual(p.parse_with_context("verse ١٦", "John ٣").osis_and_indices(), [
+			{ osis: "John.3.16", translations: [""], indices: [0, 8] }
+		]);
+		assert.equal(p.parse_with_context("John ٣:١٦", "Gen 1").osis(), "John.3.16");
+	});
+	it("should replace Tamil zero in chapters and verses", () => {
+		p.set_options({ non_latin_digits_strategy: "replace" });
+		assert.equal(p.parse("John ௧௦:௧௦").osis(), "John.10.10");
 	});
 	it("should match basic books", () => {
 		const [s, books] = p.matcher.match_books("Jeremiah, Genesisjer (NIV)");
-		expect(books.length).toEqual(2);
-		expect(books[0]).toEqual({
+		assert.equal(books.length, 2);
+		assert.deepEqual(books[0], {
 			value: "Jeremiah",
 			parsed: ["Jer"],
 			type: "book",
 			start_index: 0
 		});
-		expect(books[1]).toEqual({
+		assert.deepEqual(books[1], {
 			value: "NIV",
 			parsed: "niv",
 			type: "translation",
 			start_index: 22
 		});
-		expect(s).toEqual("\x1f0\x1f, Genesisjer (\x1e1\x1e)");
+		assert.equal(s, "\x1f0\x1f, Genesisjer (\x1e1\x1e)");
 	});
 	it("should match passage sequences", () => {
 		const sequences = [["\x1f0\x1f", "R"], ["\x1f0\x1f 1:2, 3:4; see also 5:6-7 and compare cf. 8.9ff (\x1e1\x1e)", "R"], ["see \x1f0\x1f", "seeR"], ["see \"\x1f999\x1f\" ", "see R"], ["\x1f0\x1f and me.", "Rme."], ["my\x1f0\x1f and .", "my\x1f0\x1f and ."], [" \x1f0\x1f and . then \x1f1\x1f 2-3ff for\x1f1\x1f 3", "RthenRfor\x1f1\x1f 3"], ["1\x1f0\x1f2", "1\x1f0\x1f2"], ["\x1f0\x1f2\x1f1\x1f3", "R"], ["\x1f\x1f \x1fa\x1f 2", "\x1f\x1f \x1fa\x1f 2"]];
 		for (let [s, post] of sequences) {
 			s = s.replace(p.regexps.escaped_passage, () => "R");
-			expect(s).toEqual(post);
+			assert.deepEqual(s, post);
 		}
 	});
 	it("should handle consecutive checking", () => {
 		p.reset();
-		expect(p.is_verse_consecutive({
+		assert.ok(p.is_verse_consecutive({
 			b: "Gen",
 			c: 1,
 			v: 1
@@ -259,8 +302,8 @@ describe("Pre-parsing", () => {
 			b: "Gen",
 			c: 1,
 			v: 2
-		}, "default")).toBeTruthy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(!p.is_verse_consecutive({
 			b: "Gen",
 			c: 1,
 			v: 2
@@ -268,8 +311,8 @@ describe("Pre-parsing", () => {
 			b: "Gen",
 			c: 1,
 			v: 1
-		}, "default")).toBeFalsy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(!p.is_verse_consecutive({
 			b: "Gen",
 			c: 1,
 			v: 1
@@ -277,8 +320,8 @@ describe("Pre-parsing", () => {
 			b: "Gen",
 			c: 1,
 			v: 3
-		}, "default")).toBeFalsy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(p.is_verse_consecutive({
 			b: "Gen",
 			c: 1,
 			v: 31
@@ -286,8 +329,8 @@ describe("Pre-parsing", () => {
 			b: "Gen",
 			c: 2,
 			v: 1
-		}, "default")).toBeTruthy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(!p.is_verse_consecutive({
 			b: "Gen",
 			c: 1,
 			v: 30
@@ -295,8 +338,8 @@ describe("Pre-parsing", () => {
 			b: "Gen",
 			c: 1,
 			v: 2
-		}, "default")).toBeFalsy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(!p.is_verse_consecutive({
 			b: "Gen",
 			c: 1,
 			v: 31
@@ -304,8 +347,8 @@ describe("Pre-parsing", () => {
 			b: "Gen",
 			c: 1,
 			v: 2
-		}, "default")).toBeFalsy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(!p.is_verse_consecutive({
 			b: "Gen",
 			c: 1,
 			v: 31
@@ -313,8 +356,8 @@ describe("Pre-parsing", () => {
 			b: "Gen",
 			c: 2,
 			v: 2
-		}, "default")).toBeFalsy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(p.is_verse_consecutive({
 			b: "Gen",
 			c: 50,
 			v: 26
@@ -322,8 +365,8 @@ describe("Pre-parsing", () => {
 			b: "Exod",
 			c: 1,
 			v: 1
-		}, "default")).toBeTruthy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(!p.is_verse_consecutive({
 			b: "Gen",
 			c: 50,
 			v: 25
@@ -331,8 +374,8 @@ describe("Pre-parsing", () => {
 			b: "Exod",
 			c: 1,
 			v: 1
-		}, "default")).toBeFalsy();
-		expect(p.is_verse_consecutive({
+		}, "default"));
+		assert.ok(!p.is_verse_consecutive({
 			b: "Gen",
 			c: 50,
 			v: 26
@@ -340,82 +383,82 @@ describe("Pre-parsing", () => {
 			b: "Exod",
 			c: 1,
 			v: 2
-		}, "default")).toBeFalsy();
+		}, "default"));
 	});
 
 	it("should identify being followed by a book", () => {
 		p.reset();
-		expect(p.starts_with_book({
+		assert.ok(p.starts_with_book({
 			type: "bc"
-		})).toBeTruthy();
-		expect(p.starts_with_book({
+		}));
+		assert.ok(!p.starts_with_book({
 			type: "cv"
-		})).toBeFalsy();
-		expect(p.starts_with_book({
+		}));
+		assert.ok(p.starts_with_book({
 			type: "range",
 			start: {
 				type: "bcv"
 			}
-		})).toBeTruthy();
-		expect(p.starts_with_book({
+		}));
+		assert.ok(!p.starts_with_book({
 			type: "range",
 			start: {
 				type: "integer"
 			}
-		})).toBeFalsy();
+		}));
 	});
 	it("should turn on/off the Apocrypha using `include_apocrypha`", () => {
 		p.reset();
 		p.include_apocrypha(true);
-		expect(p.translations.systems["current"].chapters["Ps"][150]).toEqual(7);
-		expect(p.translations.systems["current"].order["Tob"]).toEqual(67);
-		expect(p.options.testaments).toEqual("ona");
+		assert.equal(p.translations.systems["current"].chapters["Ps"][150], 7);
+		assert.equal(p.translations.systems["current"].order["Tob"], 67);
+		assert.equal(p.options.testaments, "ona");
 		p.include_apocrypha(false);
-		expect(p.translations.systems["current"].chapters["Ps"][150]).not.toBeDefined();
-		expect(p.options.testaments).toEqual("on");
+		assert.equal(p.translations.systems["current"].chapters["Ps"][150], undefined);
+		assert.equal(p.options.testaments, "on");
 	});
 	it("should turn on/off the Apocrypha using `testaments`", () => {
 		p.reset();
 		p.set_options({testaments: "ona"});
-		expect(p.translations.systems["current"].chapters["Ps"][150]).toEqual(7);
-		expect(p.translations.systems["current"].order["Tob"]).toEqual(67);
-		expect(p.options.testaments).toEqual("ona");
+		assert.equal(p.translations.systems["current"].chapters["Ps"][150], 7);
+		assert.equal(p.translations.systems["current"].order["Tob"], 67);
+		assert.equal(p.options.testaments, "ona");
 		p.set_options({testaments: "oa"});
-		expect(p.translations.systems["current"].chapters["Ps"][150]).toEqual(7);
-		expect(p.translations.systems["current"].order["Tob"]).toEqual(67);
-		expect(p.options.testaments).toEqual("oa");
+		assert.equal(p.translations.systems["current"].chapters["Ps"][150], 7);
+		assert.equal(p.translations.systems["current"].order["Tob"], 67);
+		assert.equal(p.options.testaments, "oa");
 		p.set_options({testaments: "a"});
-		expect(p.translations.systems["current"].chapters["Ps"][150]).toEqual(7);
-		expect(p.translations.systems["current"].order["Tob"]).toEqual(67);
-		expect(p.options.testaments).toEqual("a");
+		assert.equal(p.translations.systems["current"].chapters["Ps"][150], 7);
+		assert.equal(p.translations.systems["current"].order["Tob"], 67);
+		assert.equal(p.options.testaments, "a");
 		p.set_options({testaments: "o"});
-		expect(p.translations.systems["current"].chapters["Ps"][150]).not.toBeDefined();
-		expect(p.options.testaments).toEqual("o");
+		assert.equal(p.translations.systems["current"].chapters["Ps"][150], undefined);
+		assert.equal(p.options.testaments, "o");
 	});
 	it("should handle case-sensitivity", () => {
 		p.reset();
 		const test_string = "heb 12, ex 3, i macc2";
-		expect(p.parse(test_string).osis()).toEqual("Heb.12,Exod.3");
+		assert.equal(p.parse(test_string).osis(), "Heb.12,Exod.3");
 		p.set_options({
 			case_sensitive: "unknown"
 		});
-		expect(p.parse(test_string).osis()).toEqual("Heb.12,Exod.3");
+		assert.equal(p.parse(test_string).osis(), "Heb.12,Exod.3");
 		p.set_options({
 			case_sensitive: "books"
 		});
-		expect(p.parse(test_string).osis()).toEqual("");
+		assert.equal(p.parse(test_string).osis(), "");
 		p.set_options({
 			case_sensitive: "books"
 		});
-		expect(p.parse(test_string).osis()).toEqual("");
+		assert.equal(p.parse(test_string).osis(), "");
 		p.set_options({
 			include_apocrypha: true
 		});
-		expect(p.parse(test_string).osis()).toEqual("");
+		assert.equal(p.parse(test_string).osis(), "");
 		p.set_options({
 			case_sensitive: "none"
 		});
-		expect(p.parse(test_string).osis()).toEqual("Heb.12,Exod.3,1Macc.2");
+		assert.equal(p.parse(test_string).osis(), "Heb.12,Exod.3,1Macc.2");
 	});
 	it("should replace ends correctly with `captive_end_digits_strategy` = `delete`", () => {
 		const match = { index: 0 };
@@ -431,7 +474,7 @@ describe("Pre-parsing", () => {
 			["[\x1e0\x1e]", "[\x1e0\x1e]"],
 		];
 		for (const [input, output] of tests) {
-			expect(p.matcher.clean_end_match(input + "w", match, input)).toEqual(output);
+			assert.deepEqual(p.matcher.clean_end_match(input + "w", match, input), output);
 		}
 	});
 	it("should replace ends correctly with `captive_end_digits_strategy` = `include`", () => {
@@ -449,33 +492,33 @@ describe("Pre-parsing", () => {
 			["[\x1e0\x1e]", "[\x1e0\x1e]"],
 		];
 		for (const [input, output] of tests) {
-			expect(p.matcher.clean_end_match(input, match, input)).toEqual(output);
+			assert.deepEqual(p.matcher.clean_end_match(input, match, input), output);
 		}
 		p.set_options({captive_end_digits_strategy: "delete"});
 	});
 	it("should pluck null passages", () => {
 		p.parse("Jonah 2");
-		expect(p.passage.pluck("none", [])).toEqual(null);
-		expect(p.passage.pluck("none", [
+		assert.equal(p.passage.pluck("none", []), null);
+		assert.equal(p.passage.pluck("none", [
 			{
 				type: "b"
 			}
-		])).toEqual(null);
+		]), null);
 	});
 	it("should handle `pluck_last_recursively` with various input", () => {
 		p.parse("Jonah 3");
-		expect(p.passage.pluck_last_recursively("integer", [])).toEqual(null);
-		expect(p.passage.pluck_last_recursively("integer", [null])).toEqual(null);
-		expect(() => {
+		assert.equal(p.passage.pluck_last_recursively("integer", []), null);
+		assert.equal(p.passage.pluck_last_recursively("integer", [null]), null);
+		assert.throws(() => {
 			return p.passage.pluck_last_recursively("integer", [
 				{
 					type: "b"
 				}
 			]);
-		}).toThrow();
-		expect(() => {
+		});
+		assert.throws(() => {
 			return p.passage.pluck_last_recursively("integer", null);
-		}).toThrow();
+		});
 	});
 });
 
@@ -486,28 +529,28 @@ describe("Administrative behavior", () => {
 	});
 	it("should handle `translation_info` given known inputs", () => {
 		const niv = p.translation_info("niv");
-		expect(niv.order["1Esd"]).toEqual(82);
-		expect(niv.books[65]).toEqual("Rev");
-		expect(niv.books.length).toEqual(84);
-		expect(niv.chapters["3John"][0]).toEqual(14);
-		expect(p.options.versification_system).toEqual("default");
-		expect(niv.alias).toEqual("kjv");
+		assert.equal(niv.order["1Esd"], 82);
+		assert.equal(niv.books[65], "Rev");
+		assert.equal(niv.books.length, 84);
+		assert.equal(niv.chapters["3John"][0], 14);
+		assert.equal(p.options.versification_system, "default");
+		assert.equal(niv.alias, "kjv");
 		const esv = p.translation_info("esv");
-		expect(esv.order["1Esd"]).toEqual(82);
-		expect(esv.books[65]).toEqual("Rev");
-		expect(esv.books.length).toEqual(84);
-		expect(esv.chapters["3John"][0]).toEqual(15);
-		expect(p.options.versification_system).toEqual("default");
-		expect(esv.alias).toEqual("default");
+		assert.equal(esv.order["1Esd"], 82);
+		assert.equal(esv.books[65], "Rev");
+		assert.equal(esv.books.length, 84);
+		assert.equal(esv.chapters["3John"][0], 15);
+		assert.equal(p.options.versification_system, "default");
+		assert.equal(esv.alias, "default");
 		const nab = p.translation_info("nabre");
-		expect(nab.order["1Esd"]).toEqual(18);
-		expect(nab.books[65]).toEqual("Gal");
-		expect(nab.books.length).toEqual(84);
-		expect(nab.chapters["3John"][0]).toEqual(15);
-		expect(p.options.versification_system).toEqual("default");
-		expect(nab.alias).toEqual("nab");
+		assert.equal(nab.order["1Esd"], 18);
+		assert.equal(nab.books[65], "Gal");
+		assert.equal(nab.books.length, 84);
+		assert.equal(nab.chapters["3John"][0], 15);
+		assert.equal(p.options.versification_system, "default");
+		assert.equal(nab.alias, "nab");
 		nab.order["Gen"] = 15;
-		expect(p.translations.systems.current.order["Gen"]).toEqual(1);
+		assert.equal(p.translations.systems.current.order["Gen"], 1);
 	});
 	it("should handle `translation_info` given unknown inputs", () => {
 		p.set_options({
@@ -515,11 +558,11 @@ describe("Administrative behavior", () => {
 		});
 		const array_response = p.translation_info([]);
 		const null_response = p.translation_info(null);
-		expect(array_response.chapters["3John"][0]).toEqual(15);
-		expect(null_response.chapters["3John"][0]).toEqual(15);
+		assert.equal(array_response.chapters["3John"][0], 15);
+		assert.equal(null_response.chapters["3John"][0], 15);
 	});
 	it("should tell what languages the regexps are using", () => {
 		// The language modules from the Languages repo identify themselves by ISO 639-3 code, regardless of this repo's legacy filename prefix ("en").
-		expect(p.regexps.languages).toEqual(["eng"]);
+		assert.deepEqual(p.regexps.languages, ["eng"]);
 	});
 });

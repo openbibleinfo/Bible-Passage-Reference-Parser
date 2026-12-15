@@ -4,6 +4,10 @@
 const function_matches = {
 	"ab": "ab",
 	"c_explicit_value": "c_explicit",
+	"chapter_suffix_value": "chapter_suffix",
+	"psalm_suffix_value": "psalm_suffix",
+	"verse_suffix_value": "verse_suffix",
+	"number_prefix_value": "number_prefix",
 	"c_sep_value": "c_sep",
 	"cv_sep": "cv_sep",
 	"cv_sep_weak": "cv_sep_weak",

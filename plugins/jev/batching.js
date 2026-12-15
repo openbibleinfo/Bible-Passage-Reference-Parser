@@ -1,5 +1,4 @@
-// Run independent resolution workers through ONE HTTP request per ready frontier.
-// Workers keep their conditional logic; only their question transport is pooled.
+// Run independent resolution workers through ONE HTTP request per ready frontier. Workers keep their conditional logic; only their question transport is pooled.
 export async function batchedQuestions(workers, dispatch) {
   let pending = [], scheduled = false, inFlight = false, failure;
   const schedule = () => {
@@ -14,8 +13,7 @@ export async function batchedQuestions(workers, dispatch) {
     const batch = pending;
     pending = [];
     try {
-      // Factor identical context out of task-local evidence. Every question names
-      // its task; local fields override common fields, never another task's fields.
+      // Factor identical context out of task-local evidence. Every question names its task; local fields override common fields, never another task's fields.
       const common = {};
       for (const [key, value] of Object.entries(batch[0].evidence)) {
         if (batch.every(task => Object.hasOwn(task.evidence, key) &&

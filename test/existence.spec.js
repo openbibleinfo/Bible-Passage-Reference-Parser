@@ -1,4 +1,5 @@
-"use strict";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { bcv_parser } from "../esm/bcv_parser.js";
 import * as lang from "../esm/lang/en.js";
 
@@ -20,7 +21,7 @@ describe("Passage existence strategies", () => {
 			for (let i = 0, length = strategies.strings.length; i < length; i++) {
 				const input = strategies.strings[i];
 				const output = strategies[strategy][i];
-				expect(p.parse(input).osis()).toEqual(output);
+				assert.deepEqual(p.parse(input).osis(), output);
 			}
 		}
 	}
@@ -500,11 +501,11 @@ describe("Passage existence strategies", () => {
 		}, p.set_options({
 			passage_existence_strategy: "b"
 		}));
-		expect(p.parse("Genesis").osis()).toEqual("Gen");
-		expect(p.parse("Genesis 1-50").osis()).toEqual("Gen.1-Gen.50");
-		expect(p.parse("Genesis 1-50:26").osis()).toEqual("Gen.1.1-Gen.50.26");
-		expect(p.parse("Genesis 1-50:998").osis()).toEqual("Gen.1.1-Gen.50.998");
-		expect(p.parse("Genesis 1-50:999").osis()).toEqual("Gen.1-Gen.50");
+		assert.equal(p.parse("Genesis").osis(), "Gen");
+		assert.equal(p.parse("Genesis 1-50").osis(), "Gen.1-Gen.50");
+		assert.equal(p.parse("Genesis 1-50:26").osis(), "Gen.1.1-Gen.50.26");
+		assert.equal(p.parse("Genesis 1-50:998").osis(), "Gen.1.1-Gen.50.998");
+		assert.equal(p.parse("Genesis 1-50:999").osis(), "Gen.1-Gen.50");
 	});
 	it("should handle full books with `passage_existence_strategy = bc`", () => {
 		p.set_options({
@@ -512,11 +513,11 @@ describe("Passage existence strategies", () => {
 			book_alone_strategy: "full",
 			passage_existence_strategy: "bc"
 		});
-		expect(p.parse("Genesis").osis()).toEqual("Gen");
-		expect(p.parse("Genesis 1-50").osis()).toEqual("Gen");
-		expect(p.parse("Genesis 1-50:26").osis()).toEqual("Gen.1.1-Gen.50.26");
-		expect(p.parse("Genesis 1-50:998").osis()).toEqual("Gen.1.1-Gen.50.998");
-		expect(p.parse("Genesis 1-50:999").osis()).toEqual("Gen");
+		assert.equal(p.parse("Genesis").osis(), "Gen");
+		assert.equal(p.parse("Genesis 1-50").osis(), "Gen");
+		assert.equal(p.parse("Genesis 1-50:26").osis(), "Gen.1.1-Gen.50.26");
+		assert.equal(p.parse("Genesis 1-50:998").osis(), "Gen.1.1-Gen.50.998");
+		assert.equal(p.parse("Genesis 1-50:999").osis(), "Gen");
 	});
 	it("should handle full single-chapter books with `passage_existence_strategy = b`", () => {
 		p.set_options({
@@ -524,14 +525,14 @@ describe("Passage existence strategies", () => {
 			book_alone_strategy: "full",
 			passage_existence_strategy: "b"
 		});
-		expect(p.parse("Jude").osis()).toEqual("Jude.1");
-		expect(p.parse("Jude 1-25").osis()).toEqual("Jude.1.1-Jude.1.25");
-		expect(p.parse("Jude 1:1-26").osis()).toEqual("Jude.1.1-Jude.1.26");
-		expect(p.parse("Jude 1-998").osis()).toEqual("Jude.1.1-Jude.1.998");
-		expect(p.parse("Jude 1:1-998").osis()).toEqual("Jude.1.1-Jude.1.998");
-		expect(p.parse("Jude 1:1-999").osis()).toEqual("Jude.1");
-		expect(p.parse("Jude 1-2:2").osis()).toEqual("Jude.1");
-		expect(p.parse("Jude 1-50:999").osis()).toEqual("Jude.1");
+		assert.equal(p.parse("Jude").osis(), "Jude.1");
+		assert.equal(p.parse("Jude 1-25").osis(), "Jude.1.1-Jude.1.25");
+		assert.equal(p.parse("Jude 1:1-26").osis(), "Jude.1.1-Jude.1.26");
+		assert.equal(p.parse("Jude 1-998").osis(), "Jude.1.1-Jude.1.998");
+		assert.equal(p.parse("Jude 1:1-998").osis(), "Jude.1.1-Jude.1.998");
+		assert.equal(p.parse("Jude 1:1-999").osis(), "Jude.1");
+		assert.equal(p.parse("Jude 1-2:2").osis(), "Jude.1");
+		assert.equal(p.parse("Jude 1-50:999").osis(), "Jude.1");
 	});
 	it("should handle full single-chapter books with `passage_existence_strategy = bc`", () => {
 		p.set_options({
@@ -539,13 +540,13 @@ describe("Passage existence strategies", () => {
 			book_alone_strategy: "full",
 			passage_existence_strategy: "bc"
 		});
-		expect(p.parse("Jude").osis()).toEqual("Jude");
-		expect(p.parse("Jude 1-25").osis()).toEqual("Jude.1.1-Jude.1.25");
-		expect(p.parse("Jude 1:1-26").osis()).toEqual("Jude.1.1-Jude.1.26");
-		expect(p.parse("Jude 1-998").osis()).toEqual("Jude.1.1-Jude.1.998");
-		expect(p.parse("Jude 1:1-998").osis()).toEqual("Jude.1.1-Jude.1.998");
-		expect(p.parse("Jude 1:1-999").osis()).toEqual("Jude");
-		expect(p.parse("Jude 1-2:2").osis()).toEqual("Jude");
-		expect(p.parse("Jude 1-50:999").osis()).toEqual("Jude");
+		assert.equal(p.parse("Jude").osis(), "Jude");
+		assert.equal(p.parse("Jude 1-25").osis(), "Jude.1.1-Jude.1.25");
+		assert.equal(p.parse("Jude 1:1-26").osis(), "Jude.1.1-Jude.1.26");
+		assert.equal(p.parse("Jude 1-998").osis(), "Jude.1.1-Jude.1.998");
+		assert.equal(p.parse("Jude 1:1-998").osis(), "Jude.1.1-Jude.1.998");
+		assert.equal(p.parse("Jude 1:1-999").osis(), "Jude");
+		assert.equal(p.parse("Jude 1-2:2").osis(), "Jude");
+		assert.equal(p.parse("Jude 1-50:999").osis(), "Jude");
 	});
 });

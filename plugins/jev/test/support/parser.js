@@ -2,8 +2,7 @@ import { access } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// Use the containing parser checkout after copying into plugins/jev, otherwise
-// the installed bible-passage-reference-parser package.
+// Use the containing parser checkout after copying into plugins/jev, otherwise the installed bible-passage-reference-parser package.
 export async function loadParser({ partial_verses = false, language_module = 'en' } = {}) {
   let root = null;
   let directory = dirname(fileURLToPath(import.meta.url));

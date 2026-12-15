@@ -321,16 +321,14 @@ test('a genuinely dependent citation waits for its predecessor while an unrelate
   assert.deepEqual(expressionDiagnostics(result)[1].depends_on_indices, expected[0].indices);
   assert.equal(expressionDiagnostics(result)[1].anchor, 'John.3.4');
   const bookCalls = calls.filter(call => call.fields.includes('book'));
-  // Book inference can use the prose immediately. A selected predecessor
-  // supplies new evidence, so that one book is inferred again after it resolves.
+  // Book inference can use the prose immediately. A selected predecessor supplies new evidence, so that one book is inferred again after it resolves.
   assert.deepEqual(bookCalls.map(call => call.fields.filter(field => field === 'book').length), [3, 1]);
   assert.ok(calls.findIndex(call => call.fields.includes('interpretation')) < calls.indexOf(bookCalls[1]));
   const bookName = Object.keys(bookCalls[1].questions).find(name => name === 'book' || name.endsWith('_book'));
   const task = bookName.match(/^(task_\d+)_/)?.[1];
   const bookEvidence = { ...bookCalls[1].state, ...(task ? bookCalls[1].state.tasks[task] : {}) };
   assert.equal(bookEvidence.selected_antecedent, 'John 3:4');
-  // The predecessor's source-only review shares its interpretation request, so
-  // the dependant's book inference follows that request rather than a review.
+  // The predecessor's source-only review shares its interpretation request, so the dependant's book inference follows that request rather than a review.
   const predecessorInterpretation = calls.find(call => call.fields.includes('interpretation'));
   assert.ok(predecessorInterpretation.fields.includes('boundary_start'), 'Boundary review must share the interpretation request');
   assert.equal(calls.indexOf(bookCalls[1]), calls.indexOf(predecessorInterpretation) + 1);
@@ -402,8 +400,7 @@ test('tag review and first-window start detection are concurrent requests unless
   assert.equal(accepted.calls.filter(call => call.fields.some(field => field.startsWith('starts_at_'))).length, 1);
   assert.equal(accepted.calls.length, 6);
   assert.deepEqual(accepted.result.references.map(r => r.osis), ['John.3.16', 'John.3.4']);
-  // The speculative starts assumed acceptance, so a reopened tag discards them
-  // and detection is repeated with the proposal's tokens searchable.
+  // The speculative starts assumed acceptance, so a reopened tag discards them and detection is repeated with the proposal's tokens searchable.
   const reopened = await run({ ...input, expected: [{ span: 'John 3:16', osis: 'John.3.16', indices: [0, 9] }, ...input.expected] }, { review: 'REOPEN' });
   const startCalls = reopened.calls.filter(call => call.fields.some(field => field.startsWith('starts_at_')));
   assert.equal(startCalls.length, 2);
@@ -595,8 +592,7 @@ test('review can reject the BCV Parser false Isaiah match in she is 2 cool', asy
 
 // minimal parser
 
-// The smallest parser the typings allow: parse() without parsed_entities(),
-// translation_info() without aliases, and no regexps or options at all.
+// The smallest parser the typings allow: parse() without parsed_entities(), translation_info() without aliases, and no regexps or options at all.
 async function minimalParser() {
   const { chapters } = (await loadParser()).translation_info();
   return {

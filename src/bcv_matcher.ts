@@ -2,10 +2,16 @@
 
 import { BCVParserInterface, BCVParserOptions, BookMatchInterface, GrammarBaseInterface, PassageEntityInterface, PassageEntityArrayValue, ContextInterface, EntityCollection, GrammarMatchInterface } from "./types";
 
+import type { IndexedBook } from "./bcv_regexps_manager";
 import * as grammar from "./bcv_grammar";
+
+type IndexedRegexps = BCVParserInterface["regexps"] & {
+	book_candidates?(text: string): Set<number>;
+};
 
 export default class bcv_matcher {
 private parent: BCVParserInterface;
+private psalm_spans?: grammar.PsalmSpan[];
 
 constructor(parent: BCVParserInterface, grammar_options: BCVParserOptions["grammar"]) {
 	this.parent = parent;
@@ -13,6 +19,7 @@ constructor(parent: BCVParserInterface, grammar_options: BCVParserOptions["gramm
 }
 
 // ## Parsing-Related Functions
+
 // Replace control characters and spaces since we replace books with a specific character pattern. The string changes, but the length stays the same so that indices remain valid. If we want to use Latin numbers rather than non-Latin ones, replace them here.
 public replace_control_characters(s: string): string {
 	return s.replace(this.parent.regexps.control, " ");
@@ -21,7 +28,7 @@ public replace_control_characters(s: string): string {
 // Replace any /[^0-9]/ digits if requested so that the parser can find chapter and verse references. This replacement happens after removing books.
 public replace_non_ascii_numbers(s: string): string {
 	if (this.parent.options.non_latin_digits_strategy === "replace") {
-		s = s.replace(/[٠۰߀०০੦૦୦0౦೦൦๐໐༠၀႐០᠐᥆᧐᪀᪐᭐᮰᱀᱐꘠꣐꤀꧐꩐꯰０]/g, "0");
+		s = s.replace(/[٠۰߀०০੦૦୦௦౦೦൦๐໐༠၀႐០᠐᥆᧐᪀᪐᭐᮰᱀᱐꘠꣐꤀꧐꩐꯰０]/g, "0");
 		s = s.replace(/[١۱߁१১੧૧୧௧౧೧൧๑໑༡၁႑១᠑᥇᧑᪁᪑᭑᮱᱁᱑꘡꣑꤁꧑꩑꯱１]/g, "1");
 		s = s.replace(/[٢۲߂२২੨૨୨௨౨೨൨๒໒༢၂႒២᠒᥈᧒᪂᪒᭒᮲᱂᱒꘢꣒꤂꧒꩒꯲２]/g, "2");
 		s = s.replace(/[٣۳߃३৩੩૩୩௩౩೩൩๓໓༣၃႓៣᠓᥉᧓᪃᪓᭓᮳᱃᱓꘣꣓꤃꧓꩓꯳３]/g, "3");
@@ -36,14 +43,28 @@ public replace_non_ascii_numbers(s: string): string {
 }
 
 // Find and replace instances of Bible books.
-public match_books(s: string): [string, BookMatchInterface[]] {
+public match_books(s: string, context?: ContextInterface): [string, BookMatchInterface[]] {
 	const books: BookMatchInterface[] = [];
-	// Replace all book strings
-	for (const book of this.parent.regexps.books) {
+	// Indexed languages scan the original input once, before any replacements. Keep the filtered order so a prefix hit never changes precedence. Always try unindexed patterns, including ordinal Psalms and add_books entries.
+	const regexps: IndexedRegexps = this.parent.regexps;
+	const patterns: IndexedBook[] = regexps.books;
+	const candidates = regexps.book_candidates?.(s);
+	for (const book of patterns) {
+		if (candidates && book.prefix_group !== undefined && !candidates.has(book.prefix_group)) continue;
 		let has_replacement = false;
 		// Using array concatenation instead of replacing text directly didn't offer performance improvements in tests of the approach.
 		s = s.replace(book.regexp, function(_full: string, bk: string): string {
 			has_replacement = true;
+			// A shared ordinal suffix ("22–23. zsoltár") represents two Psalm placeholders. Preserve the separator for normal range parsing and the original substrings for index calculations.
+			let prefix = "";
+			if (book.extra === "1") {
+				const range = /^(\d+)(\s*[-–—]\s*)(?=\d)/.exec(bk);
+				if (range) {
+					books.push({ value: range[1], parsed: book.osis, type: "book" });
+					prefix = `\x1f${books.length - 1}/1\x1f${range[2]}`;
+					bk = bk.slice(range[0].length);
+				}
+			}
 			// `value` contains the raw string; `book.osis` is the osis value for the book.
 			books.push({
 				value: bk,
@@ -51,7 +72,7 @@ public match_books(s: string): [string, BookMatchInterface[]] {
 				type: "book"
 			});
 			const extra = book.extra ? `/${book.extra}` : "";
-			return `\x1f${books.length - 1}${extra}\x1f`;
+			return `${prefix}\x1f${books.length - 1}${extra}\x1f`;
 		});
 		// If we've already replaced all possible books in the string, we don't need to check any further.
 		if (has_replacement && /^[\s\x1f\d:.,;\-\u2013\u2014]+$/.test(s)) {
@@ -69,19 +90,39 @@ public match_books(s: string): [string, BookMatchInterface[]] {
 			return `\x1e${books.length - 1}\x1e`;
 		});
 	}
+	// The empty context counts as zero characters in the original input.
+	if (context) {
+		books.push({ value: "", parsed: "", type: "context", context });
+		s = "\x1f" + (books.length - 1) + "/9\x1f" + s;
+	}
 	return [s, this.get_book_indices(books, s)];
 }
 
 // Get the string index for all the books / translations, adding the start index as a new key.
 private get_book_indices(books: BookMatchInterface[], s: string): BookMatchInterface[] {
 	let add_index = 0;
+	this.psalm_spans = undefined;
+	const psalm_suffix = this.parent.options.grammar.psalm_suffix;
+	let open_psalm: grammar.PsalmSpan | undefined;
 	// Match book or translation placeholders.
 	for (const match of s.matchAll(/([\x1f\x1e])(\d+)(?:\/\d+)?\1/g)) {
 		const bookIndex = parseInt(match[2], 10);
 		// Keep track of the actual start index.
-		books[bookIndex].start_index = match.index + add_index;
+		const book = books[bookIndex];
+		book.start_index = match.index + add_index;
+		// Reuse the placeholder scan. Only a book or context can change whether a Psalm marker is valid. Translations leave it alone.
+		if (psalm_suffix && match[1] === "\x1f") {
+			const is_psalm = (book.context?.b ?? book.parsed[0]) === "Ps";
+			if (is_psalm && !open_psalm) {
+				open_psalm = [match.index, s.length];
+				(this.psalm_spans ??= []).push(open_psalm);
+			} else if (!is_psalm && open_psalm) {
+				open_psalm[1] = match.index;
+				open_psalm = undefined;
+			}
+		}
 		// Add the difference between the real length of the book and what we replaced it with(`match[0]` is the placeholder string).
-		add_index += books[bookIndex].value.length - match[0].length;
+		add_index += book.value.length - match[0].length;
 	}
 	return books;
 }
@@ -90,10 +131,9 @@ private get_book_indices(books: BookMatchInterface[], s: string): BookMatchInter
 public match_passages(s: string): [EntityCollection[], ContextInterface] {
 	let entities: PassageEntityInterface[] = [];
 	let post_context: ContextInterface = {};
+	let psalm = 0;
 	for (const match of s.matchAll(this.parent.regexps.escaped_passage)) {
-		// * `match[0]` includes the preceding character (if any) for bounding.
-		// * `match[1]` is the full match minus the character preceding the match used for bounding.
-		// * `match[2]` is the book id.
+		// `full` includes any preceding boundary character, `part` excludes it, and `book_id` identifies the book.
 		let [full, part, book_id] = match;
 		const book_id_number = parseInt(book_id, 10);
 		// Adjust the `index` to use the `part` offset rather than the `full` offset. We use it below for `captive_end_digits`.
@@ -108,10 +148,21 @@ public match_passages(s: string): [EntityCollection[], ContextInterface] {
 		if (start_index == null) {
 			continue;
 		}
-		// * `match` is important for the length and whether it contains control characters, neither of which we've changed inconsistently with the original string. The `part` may be shorter than originally matched, but that's only to remove unneeded characters at the end.
-		// * `grammar` is the external PEG parser. The `this.parent.options.grammar` defines regexps used in the parser.
+		// Trimming the end of `part` preserves the control characters and offsets in the original match. The PEG parser gets its regexps from the grammar options.
+		let parse_options: grammar.GrammarOptions = this.parent.options.grammar;
+		const spans = this.psalm_spans;
+		if (spans) {
+			// Candidate passages arrive in order. Only the grammar can backtrack.
+			while (psalm < spans.length && spans[psalm][1] <= match.index) psalm++;
+			const span = spans[psalm];
+			const end = match.index + part.length;
+			if (span && span[0] < end) {
+				const only_psalms = span[0] <= match.index + start_index_adjust && span[1] >= end;
+				parse_options = { ...parse_options, psalm_spans: only_psalms ? true : spans, passage_start: match.index };
+			}
+		}
 		const passage: GrammarBaseInterface = {
-			value: grammar.parse(part, this.parent.options.grammar) as PassageEntityInterface[],
+			value: grammar.parse(part, parse_options) as PassageEntityInterface[],
 			type: "base",
 			// The `start_index` in `this.parent.passage` always exists after being set in `match_books`.
 			start_index: start_index - start_index_adjust,
@@ -163,8 +214,7 @@ private clean_end_match(s: string, match: RegExpMatchArray, part: string): strin
 	}
 	// If "captive_end_digits_strategy" is set to "delete", handle trailing digits that occur right before another word or following a translation indicator.
 	if (this.parent.options.captive_end_digits_strategy === "delete") {
-		// If the match ends with a space+digit and is immediately followed by a word character, ignore the space+digit: `Matt 1, 2Text`. The asterisk in the pattern match is because asterisks are surprisingly common in this situation in real text.
-		// `matchAll` should always provide `index`; keep a safe fallback to avoid non-null assertions.
+		// In "Matt 1, 2Text", drop the space and 2 because a word character follows. The space can also be an asterisk. `matchAll` supplies `index`, but its type allows undefined.
 		const next_char_index = (match.index ?? 0) + part.length;
 		if (s.length > next_char_index && /^\w/.test(s.charAt(next_char_index))) {
 			part = part.replace(/[\s*]+\d+$/, "");
@@ -178,8 +228,7 @@ private clean_end_match(s: string, match: RegExpMatchArray, part: string): strin
 // Handle the objects returned from the grammar to produce entities for further processing. We may need to adjust the `RegExp.lastIndex` if we discarded characters from the end of the match or if, after parsing, we're ignoring some of them--especially with ending parenthetical statements like "Luke 8:1-3; 24:10 (and Matthew 14:1-12 and Luke 23:7-12 for background)".
 private adjust_regexp_end(accum: PassageEntityInterface[], old_length: number, new_length: number): number {
 	if (accum.length > 0) {
-		// If we have parsed entities, use the last one's end index to figure out how much of the matched text wasn't actually part of the final usage.
-		// `accum` uses an off-by-one end index compared to the RegExp object. "and Psa3" means `lastIndex` = 8, `old_length` and `new_length` are both 4 (omitting "and " and leaving "Psa3"), and the `accum` end index is 3. We end up with 4 - 3 - 1 = 0, or no adjustment. Compare "and Psa3 and", where the last " and" is originally considered part of the regexp. In this case, `regexp_index_adjust` is 4: 8 ("Psa3 and") - 3 ("Psa3") - 1.
+		// The last entity has an inclusive end index. For "and Psa3", the adjustment is 4 - 3 - 1 = 0. For "and Psa3 and", it's 8 - 3 - 1 = 4 to drop the trailing " and".
 		const last = accum[accum.length - 1] as GrammarMatchInterface;
 		return old_length - last.indices[1] - 1;
 	} else if (old_length !== new_length) {
@@ -238,8 +287,7 @@ private add_book_range_object(passage: PassageEntityArrayValue, prev: RegExpMatc
 	};
 	// Adjust indices of the original book object so that they reflect the new content.
 	this.add_offset_to_indices(original_book.indices, length);
-	// These two are the most important ones; the `absolute_indices` function uses them. Because this is a `book` object, it's always defined.
-	// Keep this resilient if a crafted synthetic object omits `start_index`.
+	// `absolute_indices` uses both `start_index` and `match`. A synthetic book object can omit `start_index`.
 	if (passage.start_index != null) {
 		passage.start_index -= length;
 	}
@@ -259,8 +307,7 @@ private add_book_range_object(passage: PassageEntityArrayValue, prev: RegExpMatc
 		if (first_value != null && !Array.isArray(first_value) && first_value.indices != null) {
 			this.add_offset_to_indices(first_value.indices, length);
 		}
-		// Adjust this object's own indices.
-		// Some grammar objects (e.g., integers) can omit `indices`.
+		// Adjust this object's own indices if present. Integers can omit them.
 		if (entity.indices != null) {
 			this.add_offset_to_indices(entity.indices, length);
 		}

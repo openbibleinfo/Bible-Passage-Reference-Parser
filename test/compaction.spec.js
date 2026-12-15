@@ -1,4 +1,5 @@
-"use strict";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { bcv_parser } from "../esm/bcv_parser.js";
 import * as lang from "../esm/lang/en.js";
 
@@ -174,27 +175,27 @@ describe("bcvp osis compaction strategies", () => {
 		p.set_options({osis_compaction_strategy: "bcvp"});
 	});
 	it("should handle standalones", () => {
-		expect(p.parse("Jeremiah 31:31a").osis_and_indices()).toEqual([{osis: "Jer.31.31!a", translations: [""], indices: [0, 15]}]);
-		expect(p.parse("Obadiah 3b").osis_and_indices()).toEqual([{osis: "Obad.1.3!b", translations: [""], indices: [0, 10]}]);
-		expect(p.parse("Phm verse 2a NIV").osis_and_indices()).toEqual([{osis: "Phlm.1.2!a", translations: ["NIV"], indices: [0, 16]}]);
-		expect(p.parse("Psalm 23a:6").osis_and_indices()).toEqual([{osis: "Ps.23.6", translations: [""], indices: [0, 11]}]);
-		expect(p.parse("Jude 1a:6").osis_and_indices()).toEqual([{osis: "Jude.1.6", translations: [""], indices: [0, 9]}]);
-		expect(p.parse("Jude 10a:6").osis_and_indices()).toEqual([]);
+		assert.deepEqual(p.parse("Jeremiah 31:31a").osis_and_indices(), [{osis: "Jer.31.31!a", translations: [""], indices: [0, 15]}]);
+		assert.deepEqual(p.parse("Obadiah 3b").osis_and_indices(), [{osis: "Obad.1.3!b", translations: [""], indices: [0, 10]}]);
+		assert.deepEqual(p.parse("Phm verse 2a NIV").osis_and_indices(), [{osis: "Phlm.1.2!a", translations: ["NIV"], indices: [0, 16]}]);
+		assert.deepEqual(p.parse("Psalm 23a:6").osis_and_indices(), [{osis: "Ps.23.6", translations: [""], indices: [0, 11]}]);
+		assert.deepEqual(p.parse("Jude 1a:6").osis_and_indices(), [{osis: "Jude.1.6", translations: [""], indices: [0, 9]}]);
+		assert.deepEqual(p.parse("Jude 10a:6").osis_and_indices(), []);
 	});
 	it("should handle ranges", () => {
-		expect(p.parse("Jude 1:1b-3a").osis_and_indices()).toEqual([{osis: "Jude.1.1!b-Jude.1.3!a", translations: [""], indices: [0, 12]}]);
-		expect(p.parse("Jude 1b-3a").osis_and_indices()).toEqual([{osis: "Jude.1.1!b-Jude.1.3!a", translations: [""], indices: [0, 10]}]);
-		expect(p.parse("Jude 2b-3a").osis_and_indices()).toEqual([{osis: "Jude.1.2!b-Jude.1.3!a", translations: [""], indices: [0, 10]}]);
-		expect(p.parse("Jude 2b-1a").osis_and_indices()).toEqual([{osis: "Jude.1.2!b,Jude.1.1!a", translations: [""], indices: [0, 10]}]);
+		assert.deepEqual(p.parse("Jude 1:1b-3a").osis_and_indices(), [{osis: "Jude.1.1!b-Jude.1.3!a", translations: [""], indices: [0, 12]}]);
+		assert.deepEqual(p.parse("Jude 1b-3a").osis_and_indices(), [{osis: "Jude.1.1!b-Jude.1.3!a", translations: [""], indices: [0, 10]}]);
+		assert.deepEqual(p.parse("Jude 2b-3a").osis_and_indices(), [{osis: "Jude.1.2!b-Jude.1.3!a", translations: [""], indices: [0, 10]}]);
+		assert.deepEqual(p.parse("Jude 2b-1a").osis_and_indices(), [{osis: "Jude.1.2!b,Jude.1.1!a", translations: [""], indices: [0, 10]}]);
 	});
 	it("should not apply partials to chapters at either end of a range", () => {
-		expect(p.parse("Ps 3a-4").osis_and_indices()).toEqual([{osis: "Ps.3.1-Ps.4.8", translations: [""], indices: [0, 7]}]);
-		expect(p.parse("Ps 3-4a").osis_and_indices()).toEqual([{osis: "Ps.3.1-Ps.4.8", translations: [""], indices: [0, 7]}]);
+		assert.deepEqual(p.parse("Ps 3a-4").osis_and_indices(), [{osis: "Ps.3.1-Ps.4.8", translations: [""], indices: [0, 7]}]);
+		assert.deepEqual(p.parse("Ps 3-4a").osis_and_indices(), [{osis: "Ps.3.1-Ps.4.8", translations: [""], indices: [0, 7]}]);
 	});
 	it("should handle sequences", () => {
-		expect(p.parse("Jer 33a, 22b").osis_and_indices()).toEqual([{osis: "Jer.33.1-Jer.33.26,Jer.22.1-Jer.22.30", translations: [""], indices: [0, 12]}]);
-		expect(p.parse("Psalm 23a:6").osis_and_indices()).toEqual([{osis: "Ps.23.6", translations: [""], indices: [0, 11]}]);
-		expect(p.parse("1 Kings 21:2b-33a, 12c, ch. 14a, 15c, 22:9a").osis_and_indices()).toEqual([{osis: "1Kgs.21.2!b-1Kgs.21.29,1Kgs.21.12!c,1Kgs.14.1-1Kgs.15.34,1Kgs.22.9!a", translations: [""], indices: [0, 43]}]);
+		assert.deepEqual(p.parse("Jer 33a, 22b").osis_and_indices(), [{osis: "Jer.33.1-Jer.33.26,Jer.22.1-Jer.22.30", translations: [""], indices: [0, 12]}]);
+		assert.deepEqual(p.parse("Psalm 23a:6").osis_and_indices(), [{osis: "Ps.23.6", translations: [""], indices: [0, 11]}]);
+		assert.deepEqual(p.parse("1 Kings 21:2b-33a, 12c, ch. 14a, 15c, 22:9a").osis_and_indices(), [{osis: "1Kgs.21.2!b-1Kgs.21.29,1Kgs.21.12!c,1Kgs.14.1-1Kgs.15.34,1Kgs.22.9!a", translations: [""], indices: [0, 43]}]);
 	});
 });
 
@@ -206,7 +207,7 @@ function run_tests(tests) {
 		p.options.book_alone_strategy = book_alone_strategy;
 		for (const [osis_compaction_strategy, expectation] of Object.entries(expectations)) {
 			p.options.osis_compaction_strategy = osis_compaction_strategy;
-			expect(p.to_osis(structuredClone(start), structuredClone(end), translation)).toEqual(expectation);
+			assert.deepEqual(p.to_osis(structuredClone(start), structuredClone(end), translation), expectation);
 		}
 	}
 }

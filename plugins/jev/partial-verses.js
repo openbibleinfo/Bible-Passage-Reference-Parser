@@ -1,7 +1,6 @@
 import { referenceText } from './hierarchy.js';
 
-// Prefer BCV's literal labels; otherwise map Jev's subdivision of one verse.
-// Only enrich the target already selected by Jev.
+// Prefer BCV's literal labels; otherwise map Jev's subdivision of one verse. Only enrich the target already selected by Jev.
 export function preserveVerseParts(entry, parser) {
   if (!['bp', 'bcp', 'bcvp'].includes(parser.options?.osis_compaction_strategy) ||
       entry.status !== 'resolved') return;

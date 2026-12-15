@@ -23,8 +23,7 @@ function explicitRow(expected, actual) {
       [...actual.translations].sort().every((translation, i) => translation === [...expected.translations].sort()[i]) }) };
 }
 
-// Judge the API's primary references, rather than internal resolution thresholds.
-// Routing remains a contract for cases deliberately deferred from numeric scope.
+// Judge the API's primary references, rather than internal resolution thresholds. Routing remains a contract for cases deliberately deferred from numeric scope.
 function scoreConsumer(fixture, result) {
   const strict = scoreOriginal(fixture, result);
   const references = result.references ?? [
@@ -37,8 +36,7 @@ function scoreConsumer(fixture, result) {
       [expected.indices, ...(expected.indices_alternatives ?? [])].some(indices =>
         acceptableIndices(fixture.text, actual.indices, indices)));
     if (index >= 0) { used.add(index); return references[index]; }
-    // A coordinated list may be extracted as one object or several. Require
-    // the same ordered targets and complete source extent; never fill gaps.
+    // A coordinated list may be extracted as one object or several. Require the same ordered targets and complete source extent; never fill gaps.
     for (const target of targets.filter(target => target.includes(','))) {
       const members = target.split(',');
       for (const indices of [expected.indices, ...(expected.indices_alternatives ?? [])]) {

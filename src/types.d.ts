@@ -43,7 +43,7 @@ export interface BCVParserOptions {
 	invalid_passage_strategy: "ignore" | "include";
 	/*
 	* `ignore`: treat non-Latin digits the same as any other character.
-	* `replace`: replace non-Latin (0-9) numeric digits with Latin digits. This replacement occurs before any book substitution.
+	* `replace`: replace non-Latin digits with Latin digits (0-9) after book substitution.
 	*/
 	non_latin_digits_strategy: "ignore" | "replace";
 	/*
@@ -138,6 +138,10 @@ export interface BCVParserOptions {
 		ab: RegExp,
 		and: RegExp,
 		c_explicit: RegExp,
+		chapter_suffix?: RegExp,
+		psalm_suffix?: RegExp,
+		verse_suffix?: RegExp,
+		number_prefix?: RegExp,
 		c_sep_eu: RegExp,
 		c_sep_us: RegExp,
 		cv_sep_weak: RegExp,
@@ -168,13 +172,13 @@ export interface PublicBCVParserOptions extends BCVParserOptions {
 	include_apocrypha: boolean;
 }
 
-export type PartialOptions = Partial<PublicBCVParserOptions>;
+export type PartialOptions = Partial<Omit<PublicBCVParserOptions, "grammar">> & {
+	grammar?: Partial<BCVParserOptions["grammar"]>;
+};
 
 export type IndicesPair = [number, number];
 
-// A top-level entity after `bcv_passage` has processed a grammar match. Most
-// entities carry `passages`; `stop` and `translation_sequence` intentionally do
-// not.
+// A top-level entity after `bcv_passage` has processed a grammar match. Most entities carry `passages`; `stop` and `translation_sequence` intentionally do not.
 export interface EntityCollection {
 	absolute_indices: IndicesPair;
 	original_type?: EntityType;
@@ -405,8 +409,7 @@ interface OsisEntityBase {
 	translations: string[];
 }
 
-// A single parsed passage. `enclosed_indices` is always present as a property,
-// but is undefined when the passage wasn't enclosed.
+// A single parsed passage. `enclosed_indices` is always present as a property, but is undefined when the passage wasn't enclosed.
 export interface OsisPassageEntityInterface extends OsisEntityBase {
 	enclosed_indices: IndicesPair | undefined;
 	end: StartEndInterface;
@@ -538,10 +541,7 @@ export interface AddTranslationVersificationInterface {
 	chapters?: { [key: string]: number[] };
 }
 
-export interface TranslationDefinition {
-	books?: { [key: string]: number };
-	chapters?: { [key: string]: number[] };
-}
+export type TranslationDefinition = Pick<TranslationInterface, "order" | "chapters">;
 
 export interface BCVParserConstructor {
 	grammar_options: BCVParserOptions["grammar"];

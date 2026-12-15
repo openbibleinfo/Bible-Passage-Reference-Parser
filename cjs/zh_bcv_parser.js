@@ -26,6 +26,40 @@ __export(cjs_entry_zh_exports, {
 module.exports = __toCommonJS(cjs_entry_zh_exports);
 
 // esm/bcv_parser.js
+function in_psalm(spans, position) {
+  let low = 0;
+  let high = spans.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    const [start, end] = spans[mid];
+    if (position < start) high = mid;
+    else if (position >= end) low = mid + 1;
+    else return true;
+  }
+  return false;
+}
+function share_suffixes(items, input) {
+  let pending;
+  for (let i = 1; i < items.length; i++) {
+    const [previous] = items[i - 1];
+    const [item] = items[i];
+    if (pending && input.slice(previous.indices[1] + 1, item.indices[0]).includes(";")) pending = null;
+    const group = item.type === "range" ? item.value : items[i];
+    pending = item.explicit_context ? null : resolve_suffix(group, previous.type === "context", pending);
+  }
+}
+function resolve_suffix(group, after_context, pending) {
+  const [first, last] = group;
+  if (first.type === "integer" && (after_context || first.prefix || last?.suffix)) pending ??= group;
+  if (!pending) return null;
+  const marker = group.find((node) => node.type !== "integer");
+  if (!marker) return pending;
+  if (marker.suffix) {
+    const number = pending[0];
+    pending[0] = { type: marker.type, value: [number], indices: [...number.indices] };
+  }
+  return null;
+}
 var peg$SyntaxError = class extends SyntaxError {
   constructor(message, expected, found, location) {
     super(message);
@@ -69,11 +103,14 @@ var peg$SyntaxError = class extends SyntaxError {
       }
       return s;
     }
+    function escape(s, special) {
+      return unicodeEscape(s.replace(special, "\\$&").replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, (ch) => "\\x0" + hex(ch)).replace(/[\x10-\x1F\x7F-\x9F]/g, (ch) => "\\x" + hex(ch)));
+    }
     function literalEscape(s) {
-      return unicodeEscape(s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, (ch) => "\\x0" + hex(ch)).replace(/[\x10-\x1F\x7F-\x9F]/g, (ch) => "\\x" + hex(ch)));
+      return escape(s, /[\\"]/g);
     }
     function classEscape(s) {
-      return unicodeEscape(s.replace(/\\/g, "\\\\").replace(/\]/g, "\\]").replace(/\^/g, "\\^").replace(/-/g, "\\-").replace(/\0/g, "\\0").replace(/\t/g, "\\t").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/[\x00-\x0F]/g, (ch) => "\\x0" + hex(ch)).replace(/[\x10-\x1F\x7F-\x9F]/g, (ch) => "\\x" + hex(ch)));
+      return escape(s, /[\\\]^-]/g);
     }
     const DESCRIBE_EXPECTATION_FNS = {
       literal(expectation) {
@@ -159,13 +196,12 @@ function peg$parse(input, options) {
   const peg$c22 = "$title_value";
   const peg$c23 = "$in_book_of";
   const peg$c24 = "";
-  const peg$c25 = "$integer_value";
-  const peg$c26 = "$space";
-  const peg$r0 = /^[1-8]/;
-  const peg$r1 = /^[0-9]/;
-  const peg$r2 = /^[([]/;
-  const peg$r3 = /^[)\]]/;
-  const peg$r4 = /^[^\x1F\x1E([]/;
+  const peg$c25 = "$number_prefix";
+  const peg$c26 = "$verse_suffix";
+  const peg$c27 = "$chapter_suffix";
+  const peg$c28 = "$psalm_suffix";
+  const peg$c29 = "$integer_value";
+  const peg$c30 = "$space";
   const peg$e0 = peg$literalExpectation("(", false);
   const peg$e1 = peg$literalExpectation(")", false);
   const peg$e2 = peg$literalExpectation("", false);
@@ -195,15 +231,20 @@ function peg$parse(input, options) {
   const peg$e26 = peg$classExpectation(["(", "["], false, false, false);
   const peg$e27 = peg$classExpectation([")", "]"], false, false, false);
   const peg$e28 = peg$literalExpectation("", false);
-  const peg$e29 = peg$literalExpectation("$integer_value", false);
-  const peg$e30 = peg$classExpectation(["", "", "(", "["], true, false, false);
-  const peg$e31 = peg$literalExpectation("$space", false);
+  const peg$e29 = peg$literalExpectation("$number_prefix", false);
+  const peg$e30 = peg$literalExpectation("$verse_suffix", false);
+  const peg$e31 = peg$literalExpectation("$chapter_suffix", false);
+  const peg$e32 = peg$literalExpectation("$psalm_suffix", false);
+  const peg$e33 = peg$literalExpectation("$integer_value", false);
+  const peg$e34 = peg$classExpectation(["", "", "(", "["], true, false, false);
+  const peg$e35 = peg$literalExpectation("$space", false);
   function peg$f0(val_1, sep_val, seq_post) {
     if (sep_val && sep_val.type && sep_val.type === "c_explicit") seq_post.explicit_context = "c";
     return [seq_post];
   }
   function peg$f1(val_1, val_2) {
     val_2.unshift([val_1]);
+    if (options.verse_suffix || options.chapter_suffix || options.psalm_spans) share_suffixes(val_2, input);
     const r = range();
     return { type: "sequence", value: val_2, indices: [r.start, r.end - 1] };
   }
@@ -242,167 +283,199 @@ function peg$parse(input, options) {
     const r = range();
     return { type: "bc_title", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f10(val_1, val_2) {
+  function peg$f10(val_1) {
+    return val_1.value[1].suffix;
+  }
+  function peg$f11(val_1, val_2) {
     const r = range();
     return { type: "bcv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f11(val_1) {
+  function peg$f12(val_1) {
     return val_1.value[1].value[0].partial == null;
   }
-  function peg$f12(val_1, val_2) {
+  function peg$f13(val_1, val_2) {
     const r = range();
     return { type: "bcv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f13(val_1) {
+  function peg$f14(val_1) {
     return val_1.value[1].value[0].partial == null;
-  }
-  function peg$f14(val_1, val_2) {
-    const r = range();
-    return { type: "bcv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
   function peg$f15(val_1, val_2) {
+    const r = range();
+    return { type: "bcv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
+  }
+  function peg$f16(val_1, val_2) {
     return val_2.value[0].partial == null;
   }
-  function peg$f16(val_1, val_2, val_3, val_4) {
+  function peg$f17(val_1, val_2, val_3, val_4) {
     const r = range();
     return { type: "range", value: [{ type: "bcv", value: [{ type: "bc", value: [val_1, val_2], indices: [val_1.indices[0], val_2.indices[1]] }, val_3], indices: [val_1.indices[0], val_3.indices[1]] }, val_4], indices: [r.start, r.end - 1] };
   }
-  function peg$f17(val_1, val_2) {
+  function peg$f18(val_1, val_2) {
     const r = range();
     return { type: "bv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f18(val) {
+  function peg$f19(val, suffix) {
     const r = range();
-    return { type: "c", value: [val], indices: [r.start, r.end - 1] };
+    const node = { type: "c", value: [val], indices: [r.start, r.end - 1] };
+    if (suffix) node.suffix = true;
+    return node;
   }
-  function peg$f19(val_1) {
+  function peg$f20(val_1) {
     return val_1.value[0].partial == null;
   }
-  function peg$f20(val_1, val_2) {
+  function peg$f21(val_1, val_2) {
     const r = range();
     return { type: "bc", value: [val_2, val_1], indices: [r.start, r.end - 1] };
   }
-  function peg$f21(val_1) {
+  function peg$f22(val_1) {
     return val_1.value[0].partial == null;
   }
-  function peg$f22(val_1, val_2, val_3) {
+  function peg$f23(val_1, val_2, val_3) {
     const r = range();
     return { type: "cb_range", value: [val_3, val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f23(val_1, val_2) {
-    const r = range();
-    return { type: "bcv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
-  }
   function peg$f24(val_1, val_2) {
     const r = range();
-    return { type: "bc", value: [val_2, val_1], indices: [r.start, r.end - 1] };
+    return { type: "bcv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
   function peg$f25(val_1, val_2) {
     const r = range();
+    return { type: "bc", value: [val_2, val_1], indices: [r.start, r.end - 1] };
+  }
+  function peg$f26(val_1, val_2) {
+    const r = range();
     return { type: "bcv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f26(val) {
+  function peg$f27(val) {
     const r = range();
     return { type: "c_psalm", value: val.value, indices: [r.start, r.end - 1] };
   }
-  function peg$f27(val_1, val_2) {
+  function peg$f28(val_1, val_2) {
     const r = range();
     return { type: "cv_psalm", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f28(val_1) {
+  function peg$f29(val_1) {
     return val_1.value[0].partial == null;
   }
-  function peg$f29(val_1, val_2) {
+  function peg$f30(val_1, val_2) {
     const r = range();
     return { type: "c_title", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f30(val_1) {
+  function peg$f31(val_1) {
     return val_1.value[0].partial == null;
-  }
-  function peg$f31(val_1, val_2) {
-    const r = range();
-    return { type: "cv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
   function peg$f32(val_1) {
-    return val_1.value[0].partial == null;
+    return val_1.suffix;
   }
   function peg$f33(val_1, val_2) {
     const r = range();
     return { type: "cv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
   function peg$f34(val_1) {
+    return val_1.value[0].partial == null;
+  }
+  function peg$f35(val_1, val_2) {
+    const r = range();
+    return { type: "cv", value: [val_1, val_2], indices: [r.start, r.end - 1] };
+  }
+  function peg$f36(val_1) {
     const r = range();
     return { type: "ff", value: [val_1], indices: [r.start, r.end - 1] };
   }
-  function peg$f35(val_1) {
+  function peg$f37(val_1) {
     const r = range();
     return { type: "next_v", value: [val_1], indices: [r.start, r.end - 1] };
   }
-  function peg$f36(val_1, val_2) {
+  function peg$f38(val_1, val_2) {
     const r = range();
     return { type: "integer_title", value: [val_1, val_2], indices: [r.start, r.end - 1] };
   }
-  function peg$f37(val) {
+  function peg$f39(val) {
     const r = range();
     return { type: "context", value: val.value, indices: [r.start, r.end - 1] };
   }
-  function peg$f38(val) {
+  function peg$f40(val) {
     const r = range();
     return { type: "b", value: val.value, indices: [r.start, r.end - 1] };
   }
-  function peg$f39(val) {
+  function peg$f41(val) {
     const r = range();
     return { type: "bc", value: [val, { type: "c", value: [{ type: "integer", value: 151, indices: [r.end - 2, r.end - 1] }], indices: [r.end - 2, r.end - 1] }], indices: [r.start, r.end - 1] };
   }
-  function peg$f40(val_1, val_2) {
+  function peg$f42(val_1, val_2) {
     const r = range();
     return { type: "bcv", value: [val_1, { type: "v", value: [val_2], indices: [val_2.indices[0], val_2.indices[1]] }], indices: [r.start, r.end - 1] };
   }
-  function peg$f41(val) {
+  function peg$f43(val, suffix) {
     const r = range();
-    return { type: "v", value: [val], indices: [r.start, r.end - 1] };
-  }
-  function peg$f42() {
-    return { type: "c_explicit" };
-  }
-  function peg$f43() {
-    return { type: "c_explicit" };
+    const node = { type: "v", value: [val], indices: [r.start, r.end - 1] };
+    if (suffix) node.suffix = true;
+    return node;
   }
   function peg$f44() {
-    return { type: "v_explicit" };
+    return { type: "c_explicit" };
   }
   function peg$f45() {
+    return { type: "c_explicit" };
+  }
+  function peg$f46() {
+    return { type: "v_explicit" };
+  }
+  function peg$f47() {
     return "";
-  }
-  function peg$f46(val) {
-    const r = range();
-    return { type: "title", value: [val], indices: [r.start, r.end - 1] };
-  }
-  function peg$f47(val) {
-    const r = range();
-    return { type: "translation_sequence", value: val, indices: [r.start, r.end - 1] };
   }
   function peg$f48(val) {
     const r = range();
-    return { type: "translation_sequence", value: val, indices: [r.start, r.end - 1] };
+    return { type: "title", value: [val], indices: [r.start, r.end - 1] };
   }
   function peg$f49(val) {
     const r = range();
-    return { type: "translation", value: val.value, indices: [r.start, r.end - 1] };
+    return { type: "translation_sequence", value: val, indices: [r.start, r.end - 1] };
   }
-  function peg$f50(val_1, val_2) {
+  function peg$f50(val) {
     const r = range();
-    return { type: "integer", value: parseInt(val_1.join(""), 10), partial: val_2 != null ? val_2[1].join("") : null, indices: [r.start, r.end - 1] };
+    return { type: "translation_sequence", value: val, indices: [r.start, r.end - 1] };
   }
   function peg$f51(val) {
     const r = range();
+    return { type: "translation", value: val.value, indices: [r.start, r.end - 1] };
+  }
+  function peg$f52(prefix, val) {
+    if (prefix) {
+      val.prefix = true;
+      val.indices[0] = range().start;
+    }
+    return val;
+  }
+  function peg$f53() {
+    return options.number_prefix;
+  }
+  function peg$f54() {
+    return options.verse_suffix;
+  }
+  function peg$f55() {
+    return options.chapter_suffix;
+  }
+  function peg$f56() {
+    return options.psalm_spans;
+  }
+  function peg$f57() {
+    return options.psalm_spans === true || in_psalm(options.psalm_spans, options.passage_start + offset() - 1);
+  }
+  function peg$f58(val_1, val_2) {
+    const r = range();
+    return { type: "integer", value: parseInt(val_1.join(""), 10), partial: val_2 != null ? val_2[1].join("") : null, indices: [r.start, r.end - 1] };
+  }
+  function peg$f59(val) {
+    const r = range();
     return { type: "integer", value: parseInt(val.join(""), 10), indices: [r.start, r.end - 1] };
   }
-  function peg$f52(val) {
+  function peg$f60(val) {
     const r = range();
     return { type: "word", value: val.join(""), indices: [r.start, r.end - 1] };
   }
-  function peg$f53(val) {
+  function peg$f61(val) {
     const r = range();
     return { type: "stop", value: val, indices: [r.start, r.end - 1] };
   }
@@ -413,6 +486,7 @@ function peg$parse(input, options) {
   let peg$maxFailExpected = options.peg$maxFailExpected || [];
   let peg$silentFails = options.peg$silentFails | 0;
   let peg$result;
+  let peg$charCode;
   if (options.startRule) {
     if (!(options.startRule in peg$startRuleFunctions)) {
       throw new Error(`Can't start parsing from rule "` + options.startRule + '".');
@@ -546,177 +620,74 @@ function peg$parse(input, options) {
   function peg$parsestart() {
     let s0, s1;
     s0 = [];
-    s1 = peg$parsebcv_hyphen_range();
-    if (s1 === peg$FAILED) {
-      s1 = peg$parsesequence();
+    for (; ; ) {
+      s1 = peg$parsebcv_hyphen_range();
       if (s1 === peg$FAILED) {
-        s1 = peg$parsecb_range();
+        s1 = peg$parsesequence();
         if (s1 === peg$FAILED) {
-          s1 = peg$parserange();
+          s1 = peg$parsecb_range();
           if (s1 === peg$FAILED) {
-            s1 = peg$parsenext_v();
+            s1 = peg$parserange();
             if (s1 === peg$FAILED) {
-              s1 = peg$parseff();
+              s1 = peg$parsenext_v();
               if (s1 === peg$FAILED) {
-                s1 = peg$parsebcv_comma();
+                s1 = peg$parseff();
                 if (s1 === peg$FAILED) {
-                  s1 = peg$parsebc_title();
+                  s1 = peg$parsebcv_comma();
                   if (s1 === peg$FAILED) {
-                    s1 = peg$parseps151_bcv();
+                    s1 = peg$parsebc_title();
                     if (s1 === peg$FAILED) {
-                      s1 = peg$parsebcv();
+                      s1 = peg$parseps151_bcv();
                       if (s1 === peg$FAILED) {
-                        s1 = peg$parsebcv_weak();
+                        s1 = peg$parsebcv();
                         if (s1 === peg$FAILED) {
-                          s1 = peg$parseps151_bc();
+                          s1 = peg$parsebcv_weak();
                           if (s1 === peg$FAILED) {
-                            s1 = peg$parsebc();
+                            s1 = peg$parseps151_bc();
                             if (s1 === peg$FAILED) {
-                              s1 = peg$parsecv_psalm();
+                              s1 = peg$parsebc();
                               if (s1 === peg$FAILED) {
-                                s1 = peg$parsebv();
+                                s1 = peg$parsecv_psalm();
                                 if (s1 === peg$FAILED) {
-                                  s1 = peg$parsec_psalm();
+                                  s1 = peg$parsebv();
                                   if (s1 === peg$FAILED) {
-                                    s1 = peg$parseb();
+                                    s1 = peg$parsec_psalm();
                                     if (s1 === peg$FAILED) {
-                                      s1 = peg$parsecbv();
+                                      s1 = peg$parseb();
                                       if (s1 === peg$FAILED) {
-                                        s1 = peg$parsecbv_ordinal();
+                                        s1 = peg$parsecbv();
                                         if (s1 === peg$FAILED) {
-                                          s1 = peg$parsecb();
+                                          s1 = peg$parsecbv_ordinal();
                                           if (s1 === peg$FAILED) {
-                                            s1 = peg$parsecb_ordinal();
+                                            s1 = peg$parsecb();
                                             if (s1 === peg$FAILED) {
-                                              s1 = peg$parsetranslation_sequence_enclosed();
+                                              s1 = peg$parsecb_ordinal();
                                               if (s1 === peg$FAILED) {
-                                                s1 = peg$parsetranslation_sequence();
+                                                s1 = peg$parsetranslation_sequence_enclosed();
                                                 if (s1 === peg$FAILED) {
-                                                  s1 = peg$parsesequence_sep();
+                                                  s1 = peg$parsetranslation_sequence();
                                                   if (s1 === peg$FAILED) {
-                                                    s1 = peg$parsec_title();
+                                                    s1 = peg$parsesequence_sep();
                                                     if (s1 === peg$FAILED) {
-                                                      s1 = peg$parseinteger_title();
+                                                      s1 = peg$parsec_title();
                                                       if (s1 === peg$FAILED) {
-                                                        s1 = peg$parsecv();
+                                                        s1 = peg$parseinteger_title();
                                                         if (s1 === peg$FAILED) {
-                                                          s1 = peg$parsecv_weak();
+                                                          s1 = peg$parsecv();
                                                           if (s1 === peg$FAILED) {
-                                                            s1 = peg$parseinteger();
+                                                            s1 = peg$parsecv_weak();
                                                             if (s1 === peg$FAILED) {
-                                                              s1 = peg$parsec();
+                                                              s1 = peg$parseinteger();
                                                               if (s1 === peg$FAILED) {
-                                                                s1 = peg$parsev();
+                                                                s1 = peg$parsec();
                                                                 if (s1 === peg$FAILED) {
-                                                                  s1 = peg$parseword();
+                                                                  s1 = peg$parsev();
                                                                   if (s1 === peg$FAILED) {
-                                                                    s1 = peg$parseword_parenthesis();
+                                                                    s1 = peg$parseword();
                                                                     if (s1 === peg$FAILED) {
-                                                                      s1 = peg$parsecontext();
-                                                                    }
-                                                                  }
-                                                                }
-                                                              }
-                                                            }
-                                                          }
-                                                        }
-                                                      }
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    if (s1 !== peg$FAILED) {
-      while (s1 !== peg$FAILED) {
-        s0.push(s1);
-        s1 = peg$parsebcv_hyphen_range();
-        if (s1 === peg$FAILED) {
-          s1 = peg$parsesequence();
-          if (s1 === peg$FAILED) {
-            s1 = peg$parsecb_range();
-            if (s1 === peg$FAILED) {
-              s1 = peg$parserange();
-              if (s1 === peg$FAILED) {
-                s1 = peg$parsenext_v();
-                if (s1 === peg$FAILED) {
-                  s1 = peg$parseff();
-                  if (s1 === peg$FAILED) {
-                    s1 = peg$parsebcv_comma();
-                    if (s1 === peg$FAILED) {
-                      s1 = peg$parsebc_title();
-                      if (s1 === peg$FAILED) {
-                        s1 = peg$parseps151_bcv();
-                        if (s1 === peg$FAILED) {
-                          s1 = peg$parsebcv();
-                          if (s1 === peg$FAILED) {
-                            s1 = peg$parsebcv_weak();
-                            if (s1 === peg$FAILED) {
-                              s1 = peg$parseps151_bc();
-                              if (s1 === peg$FAILED) {
-                                s1 = peg$parsebc();
-                                if (s1 === peg$FAILED) {
-                                  s1 = peg$parsecv_psalm();
-                                  if (s1 === peg$FAILED) {
-                                    s1 = peg$parsebv();
-                                    if (s1 === peg$FAILED) {
-                                      s1 = peg$parsec_psalm();
-                                      if (s1 === peg$FAILED) {
-                                        s1 = peg$parseb();
-                                        if (s1 === peg$FAILED) {
-                                          s1 = peg$parsecbv();
-                                          if (s1 === peg$FAILED) {
-                                            s1 = peg$parsecbv_ordinal();
-                                            if (s1 === peg$FAILED) {
-                                              s1 = peg$parsecb();
-                                              if (s1 === peg$FAILED) {
-                                                s1 = peg$parsecb_ordinal();
-                                                if (s1 === peg$FAILED) {
-                                                  s1 = peg$parsetranslation_sequence_enclosed();
-                                                  if (s1 === peg$FAILED) {
-                                                    s1 = peg$parsetranslation_sequence();
-                                                    if (s1 === peg$FAILED) {
-                                                      s1 = peg$parsesequence_sep();
-                                                      if (s1 === peg$FAILED) {
-                                                        s1 = peg$parsec_title();
-                                                        if (s1 === peg$FAILED) {
-                                                          s1 = peg$parseinteger_title();
-                                                          if (s1 === peg$FAILED) {
-                                                            s1 = peg$parsecv();
-                                                            if (s1 === peg$FAILED) {
-                                                              s1 = peg$parsecv_weak();
-                                                              if (s1 === peg$FAILED) {
-                                                                s1 = peg$parseinteger();
-                                                                if (s1 === peg$FAILED) {
-                                                                  s1 = peg$parsec();
-                                                                  if (s1 === peg$FAILED) {
-                                                                    s1 = peg$parsev();
-                                                                    if (s1 === peg$FAILED) {
-                                                                      s1 = peg$parseword();
+                                                                      s1 = peg$parseword_parenthesis();
                                                                       if (s1 === peg$FAILED) {
-                                                                        s1 = peg$parseword_parenthesis();
-                                                                        if (s1 === peg$FAILED) {
-                                                                          s1 = peg$parsecontext();
-                                                                        }
+                                                                        s1 = peg$parsecontext();
                                                                       }
                                                                     }
                                                                   }
@@ -750,7 +721,12 @@ function peg$parse(input, options) {
           }
         }
       }
-    } else {
+      if (s1 === peg$FAILED) {
+        break;
+      }
+      s0.push(s1);
+    }
+    if (s0.length < 1) {
       s0 = peg$FAILED;
     }
     return s0;
@@ -821,53 +797,34 @@ function peg$parse(input, options) {
     }
     if (s1 !== peg$FAILED) {
       s2 = [];
-      s3 = peg$currPos;
-      s4 = peg$parsec_sep();
-      if (s4 === peg$FAILED) {
-        s4 = peg$parsesequence_sep();
+      for (; ; ) {
+        s3 = peg$currPos;
+        s4 = peg$parsec_sep();
         if (s4 === peg$FAILED) {
-          s4 = null;
-        }
-      }
-      if (s4 !== peg$FAILED) {
-        s5 = peg$parsesequence_post();
-        if (s5 !== peg$FAILED) {
-          peg$savedPos = s3;
-          s3 = peg$f0(s1, s4, s5);
-        } else {
-          peg$currPos = s3;
-          s3 = peg$FAILED;
-        }
-      } else {
-        peg$currPos = s3;
-        s3 = peg$FAILED;
-      }
-      if (s3 !== peg$FAILED) {
-        while (s3 !== peg$FAILED) {
-          s2.push(s3);
-          s3 = peg$currPos;
-          s4 = peg$parsec_sep();
+          s4 = peg$parsesequence_sep();
           if (s4 === peg$FAILED) {
-            s4 = peg$parsesequence_sep();
-            if (s4 === peg$FAILED) {
-              s4 = null;
-            }
+            s4 = null;
           }
-          if (s4 !== peg$FAILED) {
-            s5 = peg$parsesequence_post();
-            if (s5 !== peg$FAILED) {
-              peg$savedPos = s3;
-              s3 = peg$f0(s1, s4, s5);
-            } else {
-              peg$currPos = s3;
-              s3 = peg$FAILED;
-            }
+        }
+        if (s4 !== peg$FAILED) {
+          s5 = peg$parsesequence_post();
+          if (s5 !== peg$FAILED) {
+            peg$savedPos = s3;
+            s3 = peg$f0(s1, s4, s5);
           } else {
             peg$currPos = s3;
             s3 = peg$FAILED;
           }
+        } else {
+          peg$currPos = s3;
+          s3 = peg$FAILED;
         }
-      } else {
+        if (s3 === peg$FAILED) {
+          break;
+        }
+        s2.push(s3);
+      }
+      if (s2.length < 1) {
         s2 = peg$FAILED;
       }
       if (s2 !== peg$FAILED) {
@@ -908,29 +865,7 @@ function peg$parse(input, options) {
         s4 = peg$parsesequence_post();
         if (s4 !== peg$FAILED) {
           s5 = [];
-          s6 = peg$currPos;
-          s7 = peg$parsec_sep();
-          if (s7 === peg$FAILED) {
-            s7 = peg$parsesequence_sep();
-            if (s7 === peg$FAILED) {
-              s7 = null;
-            }
-          }
-          if (s7 !== peg$FAILED) {
-            s8 = peg$parsesequence_post();
-            if (s8 !== peg$FAILED) {
-              peg$savedPos = s6;
-              s6 = peg$f2(s3, s4, s7, s8);
-            } else {
-              peg$currPos = s6;
-              s6 = peg$FAILED;
-            }
-          } else {
-            peg$currPos = s6;
-            s6 = peg$FAILED;
-          }
-          while (s6 !== peg$FAILED) {
-            s5.push(s6);
+          for (; ; ) {
             s6 = peg$currPos;
             s7 = peg$parsec_sep();
             if (s7 === peg$FAILED) {
@@ -952,6 +887,10 @@ function peg$parse(input, options) {
               peg$currPos = s6;
               s6 = peg$FAILED;
             }
+            if (s6 === peg$FAILED) {
+              break;
+            }
+            s5.push(s6);
           }
           s6 = peg$parsesp();
           if (input.charCodeAt(peg$currPos) === 41) {
@@ -1091,31 +1030,34 @@ function peg$parse(input, options) {
                   if (s1 === peg$FAILED) {
                     s1 = peg$parsebv();
                     if (s1 === peg$FAILED) {
-                      s1 = peg$currPos;
-                      s2 = peg$parseb();
-                      if (s2 !== peg$FAILED) {
-                        s3 = peg$currPos;
-                        peg$silentFails++;
-                        s4 = peg$currPos;
-                        s5 = peg$parserange_sep();
-                        if (s5 !== peg$FAILED) {
-                          s6 = peg$parsebcv_comma();
-                          if (s6 === peg$FAILED) {
-                            s6 = peg$parsebc_title();
+                      s1 = peg$parsec_psalm();
+                      if (s1 === peg$FAILED) {
+                        s1 = peg$currPos;
+                        s2 = peg$parseb();
+                        if (s2 !== peg$FAILED) {
+                          s3 = peg$currPos;
+                          peg$silentFails++;
+                          s4 = peg$currPos;
+                          s5 = peg$parserange_sep();
+                          if (s5 !== peg$FAILED) {
+                            s6 = peg$parsebcv_comma();
                             if (s6 === peg$FAILED) {
-                              s6 = peg$parseps151_bcv();
+                              s6 = peg$parsebc_title();
                               if (s6 === peg$FAILED) {
-                                s6 = peg$parsebcv();
+                                s6 = peg$parseps151_bcv();
                                 if (s6 === peg$FAILED) {
-                                  s6 = peg$parsebcv_weak();
+                                  s6 = peg$parsebcv();
                                   if (s6 === peg$FAILED) {
-                                    s6 = peg$parseps151_bc();
+                                    s6 = peg$parsebcv_weak();
                                     if (s6 === peg$FAILED) {
-                                      s6 = peg$parsebc();
+                                      s6 = peg$parseps151_bc();
                                       if (s6 === peg$FAILED) {
-                                        s6 = peg$parsebv();
+                                        s6 = peg$parsebc();
                                         if (s6 === peg$FAILED) {
-                                          s6 = peg$parseb();
+                                          s6 = peg$parsebv();
+                                          if (s6 === peg$FAILED) {
+                                            s6 = peg$parseb();
+                                          }
                                         }
                                       }
                                     }
@@ -1123,42 +1065,39 @@ function peg$parse(input, options) {
                                 }
                               }
                             }
-                          }
-                          if (s6 !== peg$FAILED) {
-                            s5 = [s5, s6];
-                            s4 = s5;
+                            if (s6 !== peg$FAILED) {
+                              s5 = [s5, s6];
+                              s4 = s5;
+                            } else {
+                              peg$currPos = s4;
+                              s4 = peg$FAILED;
+                            }
                           } else {
                             peg$currPos = s4;
                             s4 = peg$FAILED;
                           }
-                        } else {
-                          peg$currPos = s4;
-                          s4 = peg$FAILED;
-                        }
-                        peg$silentFails--;
-                        if (s4 !== peg$FAILED) {
-                          peg$currPos = s3;
-                          s3 = void 0;
-                        } else {
-                          s3 = peg$FAILED;
-                        }
-                        if (s3 !== peg$FAILED) {
-                          s2 = [s2, s3];
-                          s1 = s2;
+                          peg$silentFails--;
+                          if (s4 !== peg$FAILED) {
+                            peg$currPos = s3;
+                            s3 = void 0;
+                          } else {
+                            s3 = peg$FAILED;
+                          }
+                          if (s3 !== peg$FAILED) {
+                            s2 = [s2, s3];
+                            s1 = s2;
+                          } else {
+                            peg$currPos = s1;
+                            s1 = peg$FAILED;
+                          }
                         } else {
                           peg$currPos = s1;
                           s1 = peg$FAILED;
                         }
-                      } else {
-                        peg$currPos = s1;
-                        s1 = peg$FAILED;
-                      }
-                      if (s1 === peg$FAILED) {
-                        s1 = peg$parsecbv();
                         if (s1 === peg$FAILED) {
-                          s1 = peg$parsecbv_ordinal();
+                          s1 = peg$parsecbv();
                           if (s1 === peg$FAILED) {
-                            s1 = peg$parsec_psalm();
+                            s1 = peg$parsecbv_ordinal();
                             if (s1 === peg$FAILED) {
                               s1 = peg$parsecb();
                               if (s1 === peg$FAILED) {
@@ -1223,13 +1162,13 @@ function peg$parse(input, options) {
                           if (s3 === peg$FAILED) {
                             s3 = peg$parsebv();
                             if (s3 === peg$FAILED) {
-                              s3 = peg$parseb();
+                              s3 = peg$parsec_psalm();
                               if (s3 === peg$FAILED) {
-                                s3 = peg$parsecbv();
+                                s3 = peg$parseb();
                                 if (s3 === peg$FAILED) {
-                                  s3 = peg$parsecbv_ordinal();
+                                  s3 = peg$parsecbv();
                                   if (s3 === peg$FAILED) {
-                                    s3 = peg$parsec_psalm();
+                                    s3 = peg$parsecbv_ordinal();
                                     if (s3 === peg$FAILED) {
                                       s3 = peg$parsecb();
                                       if (s3 === peg$FAILED) {
@@ -1315,7 +1254,7 @@ function peg$parse(input, options) {
         }
         if (s4 !== peg$FAILED) {
           s5 = input.charAt(peg$currPos);
-          if (peg$r0.test(s5)) {
+          if (peg$charCode = s5.charCodeAt(0), peg$charCode >= 49 && peg$charCode <= 56) {
             peg$currPos++;
           } else {
             s5 = peg$FAILED;
@@ -1578,12 +1517,30 @@ function peg$parse(input, options) {
         }
         if (s3 === peg$FAILED) {
           s3 = peg$parsecv_sep();
+          if (s3 === peg$FAILED) {
+            s3 = peg$currPos;
+            peg$savedPos = peg$currPos;
+            s4 = peg$f10(s1);
+            if (s4) {
+              s4 = void 0;
+            } else {
+              s4 = peg$FAILED;
+            }
+            if (s4 !== peg$FAILED) {
+              s5 = peg$parsesp();
+              s4 = [s4, s5];
+              s3 = s4;
+            } else {
+              peg$currPos = s3;
+              s3 = peg$FAILED;
+            }
+          }
         }
         if (s3 !== peg$FAILED) {
           s4 = peg$parsev();
           if (s4 !== peg$FAILED) {
             peg$savedPos = s0;
-            s0 = peg$f10(s1, s4);
+            s0 = peg$f11(s1, s4);
           } else {
             peg$currPos = s0;
             s0 = peg$FAILED;
@@ -1611,7 +1568,7 @@ function peg$parse(input, options) {
     }
     if (s1 !== peg$FAILED) {
       peg$savedPos = peg$currPos;
-      s2 = peg$f11(s1);
+      s2 = peg$f12(s1);
       if (s2) {
         s2 = void 0;
       } else {
@@ -1648,7 +1605,7 @@ function peg$parse(input, options) {
             }
             if (s5 !== peg$FAILED) {
               peg$savedPos = s0;
-              s0 = peg$f12(s1, s4);
+              s0 = peg$f13(s1, s4);
             } else {
               peg$currPos = s0;
               s0 = peg$FAILED;
@@ -1677,7 +1634,7 @@ function peg$parse(input, options) {
     s1 = peg$parsebc_comma();
     if (s1 !== peg$FAILED) {
       peg$savedPos = peg$currPos;
-      s2 = peg$f13(s1);
+      s2 = peg$f14(s1);
       if (s2) {
         s2 = void 0;
       } else {
@@ -1724,7 +1681,7 @@ function peg$parse(input, options) {
             }
             if (s7 !== peg$FAILED) {
               peg$savedPos = s0;
-              s0 = peg$f14(s1, s6);
+              s0 = peg$f15(s1, s6);
             } else {
               peg$currPos = s0;
               s0 = peg$FAILED;
@@ -1770,7 +1727,7 @@ function peg$parse(input, options) {
       s3 = peg$parsec();
       if (s3 !== peg$FAILED) {
         peg$savedPos = peg$currPos;
-        s4 = peg$f15(s1, s3);
+        s4 = peg$f16(s1, s3);
         if (s4) {
           s4 = void 0;
         } else {
@@ -1802,7 +1759,7 @@ function peg$parse(input, options) {
                 s8 = peg$parsev();
                 if (s8 !== peg$FAILED) {
                   peg$savedPos = s0;
-                  s0 = peg$f16(s1, s3, s6, s8);
+                  s0 = peg$f17(s1, s3, s6, s8);
                 } else {
                   peg$currPos = s0;
                   s0 = peg$FAILED;
@@ -1878,7 +1835,7 @@ function peg$parse(input, options) {
         s3 = peg$parsev();
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f17(s1, s3);
+          s0 = peg$f18(s1, s3);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -1894,16 +1851,71 @@ function peg$parse(input, options) {
     return s0;
   }
   function peg$parsec() {
-    let s0, s1, s2;
+    let s0, s1, s2, s3, s4, s5, s6, s7, s8;
     s0 = peg$currPos;
     s1 = peg$parsec_explicit();
     if (s1 === peg$FAILED) {
       s1 = null;
     }
-    s2 = peg$parseinteger();
-    if (s2 !== peg$FAILED) {
-      peg$savedPos = s0;
-      s0 = peg$f18(s2);
+    s2 = peg$parsenumber_prefix();
+    if (s2 === peg$FAILED) {
+      s2 = null;
+    }
+    s3 = peg$parseplain_integer();
+    if (s3 !== peg$FAILED) {
+      s4 = peg$currPos;
+      peg$silentFails++;
+      s5 = peg$parseverse_suffix();
+      peg$silentFails--;
+      if (s5 === peg$FAILED) {
+        s4 = void 0;
+      } else {
+        peg$currPos = s4;
+        s4 = peg$FAILED;
+      }
+      if (s4 === peg$FAILED) {
+        s4 = peg$currPos;
+        peg$silentFails++;
+        s5 = peg$currPos;
+        s6 = peg$parsespace();
+        if (s6 !== peg$FAILED) {
+          s7 = peg$parsev_explicit();
+          if (s7 !== peg$FAILED) {
+            s8 = peg$parseinteger_value();
+            if (s8 !== peg$FAILED) {
+              s6 = [s6, s7, s8];
+              s5 = s6;
+            } else {
+              peg$currPos = s5;
+              s5 = peg$FAILED;
+            }
+          } else {
+            peg$currPos = s5;
+            s5 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s5;
+          s5 = peg$FAILED;
+        }
+        peg$silentFails--;
+        if (s5 !== peg$FAILED) {
+          peg$currPos = s4;
+          s4 = void 0;
+        } else {
+          s4 = peg$FAILED;
+        }
+      }
+      if (s4 !== peg$FAILED) {
+        s5 = peg$parsechapter_suffix();
+        if (s5 === peg$FAILED) {
+          s5 = null;
+        }
+        peg$savedPos = s0;
+        s0 = peg$f19(s3, s5);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
     } else {
       peg$currPos = s0;
       s0 = peg$FAILED;
@@ -1918,7 +1930,7 @@ function peg$parse(input, options) {
       s2 = peg$parsec();
       if (s2 !== peg$FAILED) {
         peg$savedPos = peg$currPos;
-        s3 = peg$f19(s2);
+        s3 = peg$f20(s2);
         if (s3) {
           s3 = void 0;
         } else {
@@ -1932,7 +1944,7 @@ function peg$parse(input, options) {
           s5 = peg$parseb();
           if (s5 !== peg$FAILED) {
             peg$savedPos = s0;
-            s0 = peg$f20(s2, s5);
+            s0 = peg$f21(s2, s5);
           } else {
             peg$currPos = s0;
             s0 = peg$FAILED;
@@ -1959,7 +1971,7 @@ function peg$parse(input, options) {
       s2 = peg$parsec();
       if (s2 !== peg$FAILED) {
         peg$savedPos = peg$currPos;
-        s3 = peg$f21(s2);
+        s3 = peg$f22(s2);
         if (s3) {
           s3 = void 0;
         } else {
@@ -1977,7 +1989,7 @@ function peg$parse(input, options) {
               s7 = peg$parseb();
               if (s7 !== peg$FAILED) {
                 peg$savedPos = s0;
-                s0 = peg$f22(s2, s5, s7);
+                s0 = peg$f23(s2, s5, s7);
               } else {
                 peg$currPos = s0;
                 s0 = peg$FAILED;
@@ -2018,7 +2030,7 @@ function peg$parse(input, options) {
         s4 = peg$parsev();
         if (s4 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f23(s1, s4);
+          s0 = peg$f24(s1, s4);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2049,7 +2061,7 @@ function peg$parse(input, options) {
           s5 = peg$parseb();
           if (s5 !== peg$FAILED) {
             peg$savedPos = s0;
-            s0 = peg$f24(s1, s5);
+            s0 = peg$f25(s1, s5);
           } else {
             peg$currPos = s0;
             s0 = peg$FAILED;
@@ -2092,7 +2104,7 @@ function peg$parse(input, options) {
         s4 = peg$parsev();
         if (s4 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f25(s1, s4);
+          s0 = peg$f26(s1, s4);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2133,7 +2145,7 @@ function peg$parse(input, options) {
         }
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f26(s2);
+          s0 = peg$f27(s2);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2162,7 +2174,7 @@ function peg$parse(input, options) {
         s4 = peg$parsev();
         if (s4 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f27(s1, s4);
+          s0 = peg$f28(s1, s4);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2185,7 +2197,7 @@ function peg$parse(input, options) {
       s2 = peg$parsec();
       if (s2 !== peg$FAILED) {
         peg$savedPos = peg$currPos;
-        s3 = peg$f28(s2);
+        s3 = peg$f29(s2);
         if (s3) {
           s3 = void 0;
         } else {
@@ -2195,7 +2207,7 @@ function peg$parse(input, options) {
           s4 = peg$parsetitle();
           if (s4 !== peg$FAILED) {
             peg$savedPos = s0;
-            s0 = peg$f29(s2, s4);
+            s0 = peg$f30(s2, s4);
           } else {
             peg$currPos = s0;
             s0 = peg$FAILED;
@@ -2224,7 +2236,7 @@ function peg$parse(input, options) {
     s2 = peg$parsec();
     if (s2 !== peg$FAILED) {
       peg$savedPos = peg$currPos;
-      s3 = peg$f30(s2);
+      s3 = peg$f31(s2);
       if (s3) {
         s3 = void 0;
       } else {
@@ -2285,12 +2297,30 @@ function peg$parse(input, options) {
           }
           if (s5 === peg$FAILED) {
             s5 = peg$parsecv_sep();
+            if (s5 === peg$FAILED) {
+              s5 = peg$currPos;
+              peg$savedPos = peg$currPos;
+              s6 = peg$f32(s2);
+              if (s6) {
+                s6 = void 0;
+              } else {
+                s6 = peg$FAILED;
+              }
+              if (s6 !== peg$FAILED) {
+                s7 = peg$parsesp();
+                s6 = [s6, s7];
+                s5 = s6;
+              } else {
+                peg$currPos = s5;
+                s5 = peg$FAILED;
+              }
+            }
           }
           if (s5 !== peg$FAILED) {
             s6 = peg$parsev();
             if (s6 !== peg$FAILED) {
               peg$savedPos = s0;
-              s0 = peg$f31(s2, s6);
+              s0 = peg$f33(s2, s6);
             } else {
               peg$currPos = s0;
               s0 = peg$FAILED;
@@ -2319,7 +2349,7 @@ function peg$parse(input, options) {
     s1 = peg$parsec();
     if (s1 !== peg$FAILED) {
       peg$savedPos = peg$currPos;
-      s2 = peg$f32(s1);
+      s2 = peg$f34(s1);
       if (s2) {
         s2 = void 0;
       } else {
@@ -2356,7 +2386,7 @@ function peg$parse(input, options) {
             }
             if (s5 !== peg$FAILED) {
               peg$savedPos = s0;
-              s0 = peg$f33(s1, s4);
+              s0 = peg$f35(s1, s4);
             } else {
               peg$currPos = s0;
               s0 = peg$FAILED;
@@ -2412,7 +2442,7 @@ function peg$parse(input, options) {
       s3 = peg$parseff_value();
       if (s3 !== peg$FAILED) {
         peg$savedPos = s0;
-        s0 = peg$f34(s1);
+        s0 = peg$f36(s1);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -2466,7 +2496,7 @@ function peg$parse(input, options) {
       s3 = peg$parsenext_value();
       if (s3 !== peg$FAILED) {
         peg$savedPos = s0;
-        s0 = peg$f35(s1);
+        s0 = peg$f37(s1);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -2495,7 +2525,7 @@ function peg$parse(input, options) {
       s2 = peg$parsetitle();
       if (s2 !== peg$FAILED) {
         peg$savedPos = s0;
-        s0 = peg$f36(s1, s2);
+        s0 = peg$f38(s1, s2);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -2532,7 +2562,7 @@ function peg$parse(input, options) {
         }
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f37(s2);
+          s0 = peg$f39(s2);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2573,7 +2603,7 @@ function peg$parse(input, options) {
         }
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f38(s2);
+          s0 = peg$f40(s2);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2606,7 +2636,7 @@ function peg$parse(input, options) {
         s3 = peg$currPos;
         peg$silentFails++;
         s4 = input.charAt(peg$currPos);
-        if (peg$r1.test(s4)) {
+        if (peg$charCode = s4.charCodeAt(0), peg$charCode >= 48 && peg$charCode <= 57) {
           peg$currPos++;
         } else {
           s4 = peg$FAILED;
@@ -2623,7 +2653,7 @@ function peg$parse(input, options) {
         }
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f39(s1);
+          s0 = peg$f41(s1);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2656,7 +2686,7 @@ function peg$parse(input, options) {
         s3 = peg$parseinteger();
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f40(s1, s3);
+          s0 = peg$f42(s1, s3);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2682,16 +2712,80 @@ function peg$parse(input, options) {
     }
   }
   function peg$parsev() {
-    let s0, s1, s2;
+    let s0, s1, s2, s3, s4, s5, s6, s7, s8;
     s0 = peg$currPos;
     s1 = peg$parsev_explicit();
     if (s1 === peg$FAILED) {
       s1 = null;
     }
-    s2 = peg$parseinteger();
-    if (s2 !== peg$FAILED) {
-      peg$savedPos = s0;
-      s0 = peg$f41(s2);
+    s2 = peg$parsenumber_prefix();
+    if (s2 === peg$FAILED) {
+      s2 = null;
+    }
+    s3 = peg$parseplain_integer();
+    if (s3 !== peg$FAILED) {
+      s4 = peg$currPos;
+      peg$silentFails++;
+      s5 = peg$currPos;
+      s6 = peg$parsesp();
+      s7 = peg$parsechapter_suffix();
+      if (s7 !== peg$FAILED) {
+        s6 = [s6, s7];
+        s5 = s6;
+      } else {
+        peg$currPos = s5;
+        s5 = peg$FAILED;
+      }
+      peg$silentFails--;
+      if (s5 === peg$FAILED) {
+        s4 = void 0;
+      } else {
+        peg$currPos = s4;
+        s4 = peg$FAILED;
+      }
+      if (s4 === peg$FAILED) {
+        s4 = peg$currPos;
+        peg$silentFails++;
+        s5 = peg$currPos;
+        s6 = peg$parsespace();
+        if (s6 !== peg$FAILED) {
+          s7 = peg$parsec_explicit();
+          if (s7 !== peg$FAILED) {
+            s8 = peg$parsec();
+            if (s8 !== peg$FAILED) {
+              s6 = [s6, s7, s8];
+              s5 = s6;
+            } else {
+              peg$currPos = s5;
+              s5 = peg$FAILED;
+            }
+          } else {
+            peg$currPos = s5;
+            s5 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s5;
+          s5 = peg$FAILED;
+        }
+        peg$silentFails--;
+        if (s5 !== peg$FAILED) {
+          peg$currPos = s4;
+          s4 = void 0;
+        } else {
+          s4 = peg$FAILED;
+        }
+      }
+      if (s4 !== peg$FAILED) {
+        s5 = peg$parseverse_suffix();
+        if (s5 === peg$FAILED) {
+          s5 = null;
+        }
+        peg$savedPos = s0;
+        s0 = peg$f43(s3, s5);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
     } else {
       peg$currPos = s0;
       s0 = peg$FAILED;
@@ -2704,7 +2798,7 @@ function peg$parse(input, options) {
     s1 = peg$parsec_explicit_value();
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f42();
+      s1 = peg$f44();
     }
     s0 = s1;
     return s0;
@@ -2725,7 +2819,7 @@ function peg$parse(input, options) {
     s1 = peg$parsec_sep_value();
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f43();
+      s1 = peg$f45();
     }
     s0 = s1;
     return s0;
@@ -2746,7 +2840,7 @@ function peg$parse(input, options) {
     s1 = peg$parsev_explicit_value();
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f44();
+      s1 = peg$f46();
     }
     s0 = s1;
     return s0;
@@ -2827,7 +2921,7 @@ function peg$parse(input, options) {
     s2 = peg$parsetitle_value();
     if (s2 !== peg$FAILED) {
       peg$savedPos = s0;
-      s0 = peg$f46(s2);
+      s0 = peg$f48(s2);
     } else {
       peg$currPos = s0;
       s0 = peg$FAILED;
@@ -2859,7 +2953,7 @@ function peg$parse(input, options) {
     s0 = peg$currPos;
     s1 = peg$parsesp();
     s2 = input.charAt(peg$currPos);
-    if (peg$r2.test(s2)) {
+    if (peg$charCode = s2.charCodeAt(0), peg$charCode === 40 || peg$charCode === 91) {
       peg$currPos++;
     } else {
       s2 = peg$FAILED;
@@ -2873,23 +2967,7 @@ function peg$parse(input, options) {
       s5 = peg$parsetranslation();
       if (s5 !== peg$FAILED) {
         s6 = [];
-        s7 = peg$currPos;
-        s8 = peg$parsesequence_sep();
-        if (s8 !== peg$FAILED) {
-          s9 = peg$parsetranslation();
-          if (s9 !== peg$FAILED) {
-            s8 = [s8, s9];
-            s7 = s8;
-          } else {
-            peg$currPos = s7;
-            s7 = peg$FAILED;
-          }
-        } else {
-          peg$currPos = s7;
-          s7 = peg$FAILED;
-        }
-        while (s7 !== peg$FAILED) {
-          s6.push(s7);
+        for (; ; ) {
           s7 = peg$currPos;
           s8 = peg$parsesequence_sep();
           if (s8 !== peg$FAILED) {
@@ -2905,6 +2983,10 @@ function peg$parse(input, options) {
             peg$currPos = s7;
             s7 = peg$FAILED;
           }
+          if (s7 === peg$FAILED) {
+            break;
+          }
+          s6.push(s7);
         }
         s5 = [s5, s6];
         s4 = s5;
@@ -2915,7 +2997,7 @@ function peg$parse(input, options) {
       if (s4 !== peg$FAILED) {
         s5 = peg$parsesp();
         s6 = input.charAt(peg$currPos);
-        if (peg$r3.test(s6)) {
+        if (peg$charCode = s6.charCodeAt(0), peg$charCode === 41 || peg$charCode === 93) {
           peg$currPos++;
         } else {
           s6 = peg$FAILED;
@@ -2925,7 +3007,7 @@ function peg$parse(input, options) {
         }
         if (s6 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f47(s4);
+          s0 = peg$f49(s4);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -2969,23 +3051,7 @@ function peg$parse(input, options) {
     s4 = peg$parsetranslation();
     if (s4 !== peg$FAILED) {
       s5 = [];
-      s6 = peg$currPos;
-      s7 = peg$parsesequence_sep();
-      if (s7 !== peg$FAILED) {
-        s8 = peg$parsetranslation();
-        if (s8 !== peg$FAILED) {
-          s7 = [s7, s8];
-          s6 = s7;
-        } else {
-          peg$currPos = s6;
-          s6 = peg$FAILED;
-        }
-      } else {
-        peg$currPos = s6;
-        s6 = peg$FAILED;
-      }
-      while (s6 !== peg$FAILED) {
-        s5.push(s6);
+      for (; ; ) {
         s6 = peg$currPos;
         s7 = peg$parsesequence_sep();
         if (s7 !== peg$FAILED) {
@@ -3001,6 +3067,10 @@ function peg$parse(input, options) {
           peg$currPos = s6;
           s6 = peg$FAILED;
         }
+        if (s6 === peg$FAILED) {
+          break;
+        }
+        s5.push(s6);
       }
       s4 = [s4, s5];
       s3 = s4;
@@ -3010,7 +3080,7 @@ function peg$parse(input, options) {
     }
     if (s3 !== peg$FAILED) {
       peg$savedPos = s0;
-      s0 = peg$f48(s3);
+      s0 = peg$f50(s3);
     } else {
       peg$currPos = s0;
       s0 = peg$FAILED;
@@ -3043,7 +3113,7 @@ function peg$parse(input, options) {
         }
         if (s3 !== peg$FAILED) {
           peg$savedPos = s0;
-          s0 = peg$f49(s2);
+          s0 = peg$f51(s2);
         } else {
           peg$currPos = s0;
           s0 = peg$FAILED;
@@ -3059,6 +3129,203 @@ function peg$parse(input, options) {
     return s0;
   }
   function peg$parseinteger() {
+    let s0, s1, s2, s3, s4, s5;
+    s0 = peg$currPos;
+    s1 = peg$parsenumber_prefix();
+    if (s1 === peg$FAILED) {
+      s1 = null;
+    }
+    s2 = peg$parseplain_integer();
+    if (s2 !== peg$FAILED) {
+      s3 = peg$currPos;
+      peg$silentFails++;
+      s4 = peg$parsechapter_suffix();
+      peg$silentFails--;
+      if (s4 === peg$FAILED) {
+        s3 = void 0;
+      } else {
+        peg$currPos = s3;
+        s3 = peg$FAILED;
+      }
+      if (s3 !== peg$FAILED) {
+        s4 = peg$currPos;
+        peg$silentFails++;
+        s5 = peg$parseverse_suffix();
+        peg$silentFails--;
+        if (s5 === peg$FAILED) {
+          s4 = void 0;
+        } else {
+          peg$currPos = s4;
+          s4 = peg$FAILED;
+        }
+        if (s4 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s0 = peg$f52(s1, s2);
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    return s0;
+  }
+  function peg$parsenumber_prefix() {
+    let s0, s1, s2;
+    s0 = peg$currPos;
+    peg$savedPos = peg$currPos;
+    s1 = peg$f53();
+    if (s1) {
+      s1 = void 0;
+    } else {
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parsenumber_prefix_value();
+      if (s2 !== peg$FAILED) {
+        s1 = [s1, s2];
+        s0 = s1;
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    return s0;
+  }
+  function peg$parsenumber_prefix_value() {
+    let res;
+    if (res = options.number_prefix.exec(input.substring(peg$currPos))) {
+      peg$savedPos = peg$currPos;
+      peg$currPos += res[0].length;
+      return [res[0]];
+    } else {
+      return peg$FAILED;
+    }
+  }
+  function peg$parseverse_suffix() {
+    let s0, s1, s2;
+    s0 = peg$currPos;
+    peg$savedPos = peg$currPos;
+    s1 = peg$f54();
+    if (s1) {
+      s1 = void 0;
+    } else {
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseverse_suffix_value();
+      if (s2 !== peg$FAILED) {
+        s1 = [s1, s2];
+        s0 = s1;
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    return s0;
+  }
+  function peg$parseverse_suffix_value() {
+    let res;
+    if (res = options.verse_suffix.exec(input.substring(peg$currPos))) {
+      peg$savedPos = peg$currPos;
+      peg$currPos += res[0].length;
+      return [res[0]];
+    } else {
+      return peg$FAILED;
+    }
+  }
+  function peg$parsechapter_suffix() {
+    let s0, s1, s2, s3;
+    s0 = peg$currPos;
+    peg$savedPos = peg$currPos;
+    s1 = peg$f55();
+    if (s1) {
+      s1 = void 0;
+    } else {
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parsechapter_suffix_value();
+      if (s2 !== peg$FAILED) {
+        s1 = [s1, s2];
+        s0 = s1;
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+    if (s0 === peg$FAILED) {
+      s0 = peg$currPos;
+      peg$savedPos = peg$currPos;
+      s1 = peg$f56();
+      if (s1) {
+        s1 = void 0;
+      } else {
+        s1 = peg$FAILED;
+      }
+      if (s1 !== peg$FAILED) {
+        s2 = peg$parsepsalm_suffix_value();
+        if (s2 !== peg$FAILED) {
+          peg$savedPos = peg$currPos;
+          s3 = peg$f57();
+          if (s3) {
+            s3 = void 0;
+          } else {
+            s3 = peg$FAILED;
+          }
+          if (s3 !== peg$FAILED) {
+            s1 = [s1, s2, s3];
+            s0 = s1;
+          } else {
+            peg$currPos = s0;
+            s0 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    }
+    return s0;
+  }
+  function peg$parsechapter_suffix_value() {
+    let res;
+    if (res = options.chapter_suffix.exec(input.substring(peg$currPos))) {
+      peg$savedPos = peg$currPos;
+      peg$currPos += res[0].length;
+      return [res[0]];
+    } else {
+      return peg$FAILED;
+    }
+  }
+  function peg$parsepsalm_suffix_value() {
+    let res;
+    if (res = options.psalm_suffix.exec(input.substring(peg$currPos))) {
+      peg$savedPos = peg$currPos;
+      peg$currPos += res[0].length;
+      return [res[0]];
+    } else {
+      return peg$FAILED;
+    }
+  }
+  function peg$parseplain_integer() {
     let s0, s1, s2, s3, s4;
     s0 = peg$currPos;
     s1 = peg$parseinteger_value();
@@ -3077,7 +3344,7 @@ function peg$parse(input, options) {
         s2 = null;
       }
       peg$savedPos = s0;
-      s0 = peg$f50(s1, s2);
+      s0 = peg$f58(s1, s2);
     } else {
       peg$currPos = s0;
       s0 = peg$FAILED;
@@ -3098,34 +3365,27 @@ function peg$parse(input, options) {
     let s0, s1, s2;
     s0 = peg$currPos;
     s1 = [];
-    s2 = input.charAt(peg$currPos);
-    if (peg$r1.test(s2)) {
-      peg$currPos++;
-    } else {
-      s2 = peg$FAILED;
-      if (peg$silentFails === 0) {
-        peg$fail(peg$e15);
-      }
-    }
-    if (s2 !== peg$FAILED) {
-      while (s2 !== peg$FAILED) {
-        s1.push(s2);
-        s2 = input.charAt(peg$currPos);
-        if (peg$r1.test(s2)) {
-          peg$currPos++;
-        } else {
-          s2 = peg$FAILED;
-          if (peg$silentFails === 0) {
-            peg$fail(peg$e15);
-          }
+    for (; ; ) {
+      s2 = input.charAt(peg$currPos);
+      if (peg$charCode = s2.charCodeAt(0), peg$charCode >= 48 && peg$charCode <= 57) {
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e15);
         }
       }
-    } else {
+      if (s2 === peg$FAILED) {
+        break;
+      }
+      s1.push(s2);
+    }
+    if (s1.length < 1) {
       s1 = peg$FAILED;
     }
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f51(s1);
+      s1 = peg$f59(s1);
     }
     s0 = s1;
     return s0;
@@ -3134,34 +3394,27 @@ function peg$parse(input, options) {
     let s0, s1, s2;
     s0 = peg$currPos;
     s1 = [];
-    s2 = input.charAt(peg$currPos);
-    if (peg$r4.test(s2)) {
-      peg$currPos++;
-    } else {
-      s2 = peg$FAILED;
-      if (peg$silentFails === 0) {
-        peg$fail(peg$e30);
-      }
-    }
-    if (s2 !== peg$FAILED) {
-      while (s2 !== peg$FAILED) {
-        s1.push(s2);
-        s2 = input.charAt(peg$currPos);
-        if (peg$r4.test(s2)) {
-          peg$currPos++;
-        } else {
-          s2 = peg$FAILED;
-          if (peg$silentFails === 0) {
-            peg$fail(peg$e30);
-          }
+    for (; ; ) {
+      s2 = input.charAt(peg$currPos);
+      if (s2 !== "" && !(peg$charCode = s2.charCodeAt(0), peg$charCode === 31 || peg$charCode === 30 || peg$charCode === 40 || peg$charCode === 91)) {
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) {
+          peg$fail(peg$e34);
         }
       }
-    } else {
+      if (s2 === peg$FAILED) {
+        break;
+      }
+      s1.push(s2);
+    }
+    if (s1.length < 1) {
       s1 = peg$FAILED;
     }
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f52(s1);
+      s1 = peg$f60(s1);
     }
     s0 = s1;
     return s0;
@@ -3170,7 +3423,7 @@ function peg$parse(input, options) {
     let s0, s1;
     s0 = peg$currPos;
     s1 = input.charAt(peg$currPos);
-    if (peg$r2.test(s1)) {
+    if (peg$charCode = s1.charCodeAt(0), peg$charCode === 40 || peg$charCode === 91) {
       peg$currPos++;
     } else {
       s1 = peg$FAILED;
@@ -3180,7 +3433,7 @@ function peg$parse(input, options) {
     }
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f53(s1);
+      s1 = peg$f61(s1);
     }
     s0 = s1;
     return s0;
@@ -3248,7 +3501,7 @@ var bcv_matcher = class {
   // Replace any /[^0-9]/ digits if requested so that the parser can find chapter and verse references. This replacement happens after removing books.
   replace_non_ascii_numbers(s) {
     if (this.parent.options.non_latin_digits_strategy === "replace") {
-      s = s.replace(/[٠۰߀०০੦૦୦0౦೦൦๐໐༠၀႐០᠐᥆᧐᪀᪐᭐᮰᱀᱐꘠꣐꤀꧐꩐꯰０]/g, "0");
+      s = s.replace(/[٠۰߀०০੦૦୦௦౦೦൦๐໐༠၀႐០᠐᥆᧐᪀᪐᭐᮰᱀᱐꘠꣐꤀꧐꩐꯰０]/g, "0");
       s = s.replace(/[١۱߁१১੧૧୧௧౧೧൧๑໑༡၁႑១᠑᥇᧑᪁᪑᭑᮱᱁᱑꘡꣑꤁꧑꩑꯱１]/g, "1");
       s = s.replace(/[٢۲߂२২੨૨୨௨౨೨൨๒໒༢၂႒២᠒᥈᧒᪂᪒᭒᮲᱂᱒꘢꣒꤂꧒꩒꯲２]/g, "2");
       s = s.replace(/[٣۳߃३৩੩૩୩௩౩೩൩๓໓༣၃႓៣᠓᥉᧓᪃᪓᭓᮳᱃᱓꘣꣓꤃꧓꩓꯳３]/g, "3");
@@ -3262,19 +3515,32 @@ var bcv_matcher = class {
     return s;
   }
   // Find and replace instances of Bible books.
-  match_books(s) {
+  match_books(s, context) {
     const books = [];
-    for (const book of this.parent.regexps.books) {
+    const regexps2 = this.parent.regexps;
+    const patterns = regexps2.books;
+    const candidates = regexps2.book_candidates?.(s);
+    for (const book of patterns) {
+      if (candidates && book.prefix_group !== void 0 && !candidates.has(book.prefix_group)) continue;
       let has_replacement = false;
       s = s.replace(book.regexp, function(_full, bk) {
         has_replacement = true;
+        let prefix = "";
+        if (book.extra === "1") {
+          const range = /^(\d+)(\s*[-–—]\s*)(?=\d)/.exec(bk);
+          if (range) {
+            books.push({ value: range[1], parsed: book.osis, type: "book" });
+            prefix = `${books.length - 1}/1${range[2]}`;
+            bk = bk.slice(range[0].length);
+          }
+        }
         books.push({
           value: bk,
           parsed: book.osis,
           type: "book"
         });
         const extra = book.extra ? `/${book.extra}` : "";
-        return `${books.length - 1}${extra}`;
+        return `${prefix}${books.length - 1}${extra}`;
       });
       if (has_replacement && /^[\s\x1f\d:.,;\-\u2013\u2014]+$/.test(s)) {
         break;
@@ -3290,15 +3556,33 @@ var bcv_matcher = class {
         return `${books.length - 1}`;
       });
     }
+    if (context) {
+      books.push({ value: "", parsed: "", type: "context", context });
+      s = "" + (books.length - 1) + "/9" + s;
+    }
     return [s, this.get_book_indices(books, s)];
   }
   // Get the string index for all the books / translations, adding the start index as a new key.
   get_book_indices(books, s) {
     let add_index = 0;
+    this.psalm_spans = void 0;
+    const psalm_suffix = this.parent.options.grammar.psalm_suffix;
+    let open_psalm;
     for (const match of s.matchAll(/([\x1f\x1e])(\d+)(?:\/\d+)?\1/g)) {
       const bookIndex = parseInt(match[2], 10);
-      books[bookIndex].start_index = match.index + add_index;
-      add_index += books[bookIndex].value.length - match[0].length;
+      const book = books[bookIndex];
+      book.start_index = match.index + add_index;
+      if (psalm_suffix && match[1] === "") {
+        const is_psalm = (book.context?.b ?? book.parsed[0]) === "Ps";
+        if (is_psalm && !open_psalm) {
+          open_psalm = [match.index, s.length];
+          (this.psalm_spans ??= []).push(open_psalm);
+        } else if (!is_psalm && open_psalm) {
+          open_psalm[1] = match.index;
+          open_psalm = void 0;
+        }
+      }
+      add_index += book.value.length - match[0].length;
     }
     return books;
   }
@@ -3306,6 +3590,7 @@ var bcv_matcher = class {
   match_passages(s) {
     let entities = [];
     let post_context = {};
+    let psalm = 0;
     for (const match of s.matchAll(this.parent.regexps.escaped_passage)) {
       let [full, part, book_id] = match;
       const book_id_number = parseInt(book_id, 10);
@@ -3317,8 +3602,19 @@ var bcv_matcher = class {
       if (start_index == null) {
         continue;
       }
+      let parse_options = this.parent.options.grammar;
+      const spans = this.psalm_spans;
+      if (spans) {
+        while (psalm < spans.length && spans[psalm][1] <= match.index) psalm++;
+        const span = spans[psalm];
+        const end = match.index + part.length;
+        if (span && span[0] < end) {
+          const only_psalms = span[0] <= match.index + start_index_adjust && span[1] >= end;
+          parse_options = { ...parse_options, psalm_spans: only_psalms ? true : spans, passage_start: match.index };
+        }
+      }
       const passage = {
-        value: peg$parse(part, this.parent.options.grammar),
+        value: peg$parse(part, parse_options),
         type: "base",
         // The `start_index` in `this.parent.passage` always exists after being set in `match_books`.
         start_index: start_index - start_index_adjust,
@@ -3651,7 +3947,7 @@ var bcv_validators = class {
         messages.translation_invalid.push(translation);
         continue;
       }
-      if (!this.translations.aliases[translation.system]) {
+      if (!Object.prototype.hasOwnProperty.call(this.translations.systems, translation.system)) {
         translation.system = "current";
         messages.translation_unknown ??= [];
         messages.translation_unknown.push(translation);
@@ -4797,8 +5093,9 @@ var bcv_regexps_manager = class {
       this.parent.regexps.books = this.parent.regexps.all_books;
       return;
     }
+    const sensitive = case_sensitive.includes("books");
     this.parent.regexps.books = this.parent.regexps.all_books.reduce((accum, book) => {
-      let cloned_book;
+      let osis = book.osis;
       if (testaments !== "ona" && testaments.indexOf(book.testament) === -1) {
         if (book.testament.length === 1 || book.testament_books == null) {
           return accum;
@@ -4807,21 +5104,37 @@ var bcv_regexps_manager = class {
         } else {
           const new_osis = this.get_testament_overlap(testaments, book);
           if (new_osis.length > 0) {
-            cloned_book = structuredClone(book);
-            cloned_book.osis = new_osis;
+            osis = new_osis;
           } else {
             return accum;
           }
         }
       }
-      if (case_sensitive.includes("books")) {
-        cloned_book ??= structuredClone(book);
-        const flags = cloned_book.regexp.flags.replace("i", "");
-        cloned_book.regexp = new RegExp(book.regexp.source, flags);
-      }
-      accum.push(cloned_book ?? book);
+      accum.push(sensitive || osis !== book.osis ? this.filtered_book(book, osis, sensitive) : book);
       return accum;
     }, []);
+  }
+  filtered_book(book, osis, sensitive) {
+    if (book.prefix_group === void 0) {
+      const copy2 = structuredClone(book);
+      if (osis !== book.osis) copy2.osis = osis;
+      if (sensitive) copy2.regexp = new RegExp(book.regexp.source, book.regexp.flags.replace("i", ""));
+      return copy2;
+    }
+    const copy = {
+      osis: [...osis],
+      testament: book.testament,
+      prefix_group: book.prefix_group,
+      get regexp() {
+        const { source, flags } = book.regexp;
+        const value = new RegExp(source, sensitive ? flags.replace("i", "") : flags);
+        Object.defineProperty(this, "regexp", { value, writable: true });
+        return value;
+      }
+    };
+    if (book.testament_books) copy.testament_books = { ...book.testament_books };
+    if (book.extra) copy.extra = book.extra;
+    return copy;
   }
   has_testament_overlap(testaments, book_testament) {
     const components = new Set((testaments + book_testament).split(""));
@@ -5029,8 +5342,8 @@ var bcv_translations_manager = class {
     this.parent.translations.aliases = { ...this.parent.translations.aliases, ...normalized_translations };
   }
   apply_case_sensitive(case_sensitive) {
-    const flags = this.get_translation_regexp_flags(case_sensitive);
     for (const [i, translation] of this.parent.regexps.translations.entries()) {
+      const flags = this.get_translation_regexp_flags(translation.unicode, case_sensitive);
       this.parent.regexps.translations[i] = new RegExp(translation.source, flags);
     }
   }
@@ -5066,7 +5379,7 @@ var bcv_translations_manager = class {
       if (!Array.isArray(new_system.books) || new_system.books.length === 0) {
         throw new Error("add_translations: The `books` key in each `system` object should be an array with at least one string in it");
       }
-      out.books = this.make_system_books(new_system.books);
+      out.order = this.make_system_books(new_system.books);
     }
     if (new_system.chapters != null) {
       if (typeof new_system.chapters !== "object" || Object.keys(new_system.chapters).length === 0) {
@@ -5119,7 +5432,7 @@ var bcv_translations_manager = class {
     const insert_at = new_translations.insert_at === "end" ? "end" : "start";
     const pre_regexp = new_translations?.pre_regexp instanceof RegExp ? new_translations?.pre_regexp : { source: "" };
     const post_regexp = new_translations?.post_regexp instanceof RegExp ? new_translations?.post_regexp : /(?![\p{L}\p{N}])/u;
-    const flags = this.get_translation_regexp_flags();
+    const flags = this.get_translation_regexp_flags(post_regexp.unicode || new_translations.pre_regexp?.unicode === true);
     const regexp = new RegExp(pre_regexp.source + "(" + texts_for_regexp.map((translation) => translation.replace(/([$\\.*+?()\[\]{}|^])/g, "\\$1")).join("|") + ")" + post_regexp.source, flags);
     if (insert_at === "start") {
       this.parent.regexps.translations.unshift(regexp);
@@ -5128,8 +5441,9 @@ var bcv_translations_manager = class {
     }
   }
   // Keep translation regexp flag behavior consistent in one place.
-  get_translation_regexp_flags(case_sensitive = this.parent.options.case_sensitive) {
-    return case_sensitive.includes("translations") ? "g" : "gi";
+  get_translation_regexp_flags(unicode, case_sensitive = this.parent.options.case_sensitive) {
+    const flags = case_sensitive.includes("translations") ? "g" : "gi";
+    return unicode ? flags + "u" : flags;
   }
 };
 var bcv_parser = class {
@@ -5151,32 +5465,24 @@ const bcv = new bcv_parser(lang);`);
   // ## Parse-Related Functions
   // Parse a string and prepare the object for further interrogation, depending on what's needed.
   parse(string_to_parse) {
-    this.reset();
-    string_to_parse = this.matcher.replace_control_characters(string_to_parse);
-    [string_to_parse, this.passage.books] = this.matcher.match_books(string_to_parse);
-    string_to_parse = this.matcher.replace_non_ascii_numbers(string_to_parse);
+    string_to_parse = this.prepare_input(string_to_parse);
     [this.entities] = this.matcher.match_passages(string_to_parse);
     return this;
   }
   // Parse a string and prepare the object for further interrogation, depending on what's needed. The second argument is a string that serves as the context for the first argument. If there's a valid partial match at the beginning of the first argument, then it will parse it using the supplied `context`. For example, `parse_string_with_context("verse 2", "Genesis 3").osis()` = `Gen.3.2`. You'd use this when you have some text that looks like it's a partial reference, and you already know the context.
   parse_with_context(string_to_parse, context_string) {
-    this.reset();
-    [context_string, this.passage.books] = this.matcher.match_books(this.matcher.replace_control_characters(context_string));
-    context_string = this.matcher.replace_non_ascii_numbers(context_string);
-    let [entities, context] = this.matcher.match_passages(context_string);
-    this.reset();
-    string_to_parse = this.matcher.replace_control_characters(string_to_parse);
-    [string_to_parse, this.passage.books] = this.matcher.match_books(string_to_parse);
-    this.passage.books.push({
-      value: "",
-      parsed: "",
-      start_index: 0,
-      type: "context",
-      context
-    });
-    string_to_parse = "" + (this.passage.books.length - 1) + "/9" + string_to_parse;
+    context_string = this.prepare_input(context_string);
+    const [, context] = this.matcher.match_passages(context_string);
+    string_to_parse = this.prepare_input(string_to_parse, context);
     [this.entities] = this.matcher.match_passages(string_to_parse);
     return this;
+  }
+  // Match book names in their original script before converting chapter and verse digits.
+  prepare_input(input, context) {
+    this.reset();
+    input = this.matcher.replace_control_characters(input);
+    [input, this.passage.books] = this.matcher.match_books(input, context);
+    return this.matcher.replace_non_ascii_numbers(input);
   }
   reset() {
     this.entities = [];
@@ -5672,14 +5978,14 @@ var bcv_regexps = class {
     this.first = /第一\.?\s*/;
     this.second = /第二\.?\s*/;
     this.third = /第三\.?\s*/;
-    this.range_and = /(?:[&\u2013\u2014-]|(?:；\.?\s*|，\.?\s*|參\.?\s*|、\.?\s*)|(?:～\.?\s*|~\.?\s*|－\.?\s*))/;
-    this.range_only = /(?:[\u2013\u2014-]|(?:～\.?\s*|~\.?\s*|－\.?\s*))/;
-    this.match_end_split = /\d\W*(?:篇)|\d\W*(?:ff)(?:[\s*]*\.)?|\d[\s*]*(?:(?:[a-e](?!\w)))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
+    this.range_and = /(?:[&\u2013\u2014-]|(?:和\.?\s*|及\.?\s*|；\.?\s*|，\.?\s*|參\.?\s*|、\.?\s*)|(?:～\.?\s*|~\.?\s*|－\.?\s*|至\.?\s*|到\.?\s*))/;
+    this.range_only = /(?:[\u2013\u2014-]|(?:～\.?\s*|~\.?\s*|－\.?\s*|至\.?\s*|到\.?\s*))/;
+    this.match_end_split = /\d[\s*]*(?:章|(?:篇|[\s*]+篇(?=[\s*]*第?[\s*]*\d))|(?:节|節)|(?:(?:a|b|c|d|e))[\s*]*(?:(?:节|節)))(?:[\s*]*(?:ff)(?:[\s*]*\.)?)?|\d\W*(?:篇(?![\s*]*第?[\s*]*\d))|\d\W*(?:ff)(?:[\s*]*\.)?|\d[\s*]*(?:(?:[a-e](?!\w)))|\x1e(?:[\s*]*[)\]\uff09])?|[\d\x1f]/gi;
     this.control = /[\x1e\x1f]/g;
-    this.escaped_passage = /(?:^|[^\x1e\x1fA-Za-z\p{N}])((?:(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:[\u2013\u2014\-]|through|thru|to)\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:\d+(?:th|nd|st)\s*ch(?:apter|a?pt\.?|a?p?\.?)?\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*))?\x1f(\d+)(?:\/\d+)?\x1f(?:\/\d+\x1f|[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—]|篇\.?\s*(?![a-z])|(?:(?:chapter\.?\s*)|(?:verse\.?\s*)|(?:ff\.?\s*)|(?:[、參，；]\.?\s*)|(?:[~－～]\.?\s*))|(?:[a-e]\.?\s*(?!\w))(?!\w)|$)+)/giu;
+    this.escaped_passage = /(?:^|[^\x1e\x1fA-Za-z\p{N}])((?:(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:[\u2013\u2014\-]|through|thru|to)\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:ch(?:apters?|a?pts?\.?|a?p?s?\.?)?\s*\d+\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*)|(?:\d+(?:th|nd|st)\s*ch(?:apter|a?pt\.?|a?p?\.?)?\s*(?:from|of|in)(?:\s+the\s+book\s+of)?\s*))?\x1f(\d+)(?:\/\d+)?\x1f(?:\/\d+\x1f|[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—]|篇\.?\s*(?![\s*]*第?[\s*]*\d)(?![a-z])|(?:(?:chapter\.?\s*)|(?:verse\.?\s*)|(?:ff\.?\s*)|章|(?:篇|[\s*]+篇(?=[\s*]*第?[\s*]*\d))|(?:节|節)|(?:(?:a|b|c|d|e))[\s*]*(?:(?:节|節))|(?:[、參及和，；]\.?\s*)|(?:[~到至－～]\.?\s*))|(?:[a-e]\.?\s*(?!\w))(?!\w)|$)+)/giu;
     this.pre_book = /(?:^|(?<=[^\x1f]))/gu;
     this.pre_number_book = /(?:^|(?<=[^\x1f0-9]))/gu;
-    this.post_book = /(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/gu;
+    this.post_book = /(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/gu;
     this.all_books = [
       {
         osis: ["Ps"],
@@ -5688,425 +5994,710 @@ var bcv_regexps = class {
         regexp: /\b(Ps151)(?=\.1\b)/g
       },
       {
+        osis: ["1Esd"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?以斯拉續編\s*上卷》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["John"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:約翰傳福音書|若望傳的福音|聖(?:約翰|若望)福音)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
         osis: ["Gen"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Gen|创世[纪记]|創(?:世[紀記])?|创)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Gen|创世[纪记]|創(?:世[紀記])?|创)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Exod"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:出(?:(?:埃及[記记]|谷紀)|(?:埃及)?)|Exod)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:出(?:(?:埃及[記记]|谷紀)|(?:埃及)?)|Exod)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Bel"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?Bel》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?Bel》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Lev"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Lev|利(?:未[記记]|末记)|肋未紀|利)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Lev|利(?:未[記记]|末记)|肋未紀|利)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Num"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Num|民(?:数记|數記)|戶籍紀|民)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Num|民(?:数记|數記)|戶籍紀|民)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Sir"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Sir|德訓篇)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Sir|德訓篇)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Wis"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Wis|智慧篇)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Wis|智慧篇)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Rev"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:若望默示錄|Rev|启示录|啟示錄|[啓默]示錄|[启啟])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:(?:使徒約翰|聖若望)|傳道約翰)默示錄》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Rev"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:若望默示錄|Rev|启示录|啟示錄|[啓默]示錄|[启啟])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["PrMan"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?PrMan》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?PrMan》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Deut"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Deut|申(?:命[紀記记])?)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Deut|申(?:命[紀記记])?)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Judg"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Judg|士(?:师记|師記)|民長紀|士)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Judg|士(?:师记|師記)|民長紀|士)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Ruth"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Ruth|盧德傳|路得[記记]|得)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Ruth|盧德傳|路得[記记]|得)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Esd"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?1Esd》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?1Esd》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Esd"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?2Esd》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?2Esd》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Isa"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:以(?:賽(?:亞書|亚书)|赛亚书)|依撒意亞|Isa|[賽赛])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:以(?:賽(?:亞書|亚书)|赛亚书)|依撒意亞|Isa|[賽赛])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Sam"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:撒(?:(?:慕爾紀)?下|母耳[記记]下)|2Sam)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:撒(?:(?:慕爾紀)?下|母耳[記记]下)|2Sam)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Sam"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:撒(?:(?:慕爾紀)?上|母耳[記记]上)|1Sam)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:撒(?:(?:慕爾紀)?上|母耳[記记]上)|1Sam)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Kgs"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2Kgs|列王[紀纪记]下|王下)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2Kgs|列王[紀纪记]下|王下)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Kgs"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1Kgs|列王[紀纪记]上|王上)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1Kgs|列王[紀纪记]上|王上)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Chr"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2Chr|(?:歷代志|历代志|代)下|編年紀下|歷下)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2Chr|(?:歷代志|历代志|代)下|編年紀下|歷下)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Chr"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1Chr|(?:歷代志|历代志|代)上|編年紀上|歷上)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1Chr|(?:歷代志|历代志|代)上|編年紀上|歷上)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Ezra"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:厄斯德拉上|Ezra|以斯拉[記记]|拉)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-      },
-      {
-        osis: ["Neh"],
-        testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:厄斯德拉下|尼希米[記记]|Neh|尼)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:厄斯德拉上|Ezra|以斯拉[記记]|拉)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Amos"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Amos|阿摩司[书書]|亞毛斯|摩)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Amos|阿摩司[书書]|亞毛斯|摩)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Job"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Job|約伯[傳記]|约伯记|伯)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Job|約伯[傳記]|约伯记|伯)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Ps"],
         testament: "oa",
         testament_books: { Ps: "oa" },
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:聖詠集|Ps|[詩诗]篇|[詩诗])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:聖詠集|Ps|[詩诗]篇|[詩诗])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["PrAzar"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?PrAzar》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?PrAzar》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Prov"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Prov|箴言?)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Prov|箴言?)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["SgThree"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?SgThree》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?SgThree》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Lam"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:耶利米哀歌|連同哀歌|Lam|哀)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:耶利米哀歌|連同哀歌|Lam|哀)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["SgThree"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?三童歌》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Song"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Song|雅歌|歌)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Song|雅歌|歌)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["EpJer"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?EpJer》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?EpJer》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Jer"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:耶(?:利米[书書]|肋米亞)?|Jer)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:耶(?:利米[书書]|肋米亞)?|Jer)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Ezek"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Ezek|以西(?:結[书書]|结书)|厄則克耳|[結结])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Ezek|以西(?:結[书書]|结书)|厄則克耳|[結结])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Dan"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:但以理[书書]|Dan|達尼爾|但)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:但以理[书書]|Dan|達尼爾|但)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Hos"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:何西阿[书書]|Hos|歐瑟亞|何)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:何西阿[书書]|Hos|歐瑟亞|何)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Joel"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Joel|岳厄爾|約珥書|约[珥饵]书|珥)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Joel|岳厄爾|約珥書|约[珥饵]书|珥)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Obad"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:俄巴底(?:亚书|亞書)|Obad|亞北底亞|俄)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:俄巴底(?:亚书|亞書)|Obad|亞北底亞|俄)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Jonah"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Jonah|約(?:拿書|納)|约拿书|拿)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Jonah|約(?:拿書|納)|约拿书|拿)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Mic"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Mic|弥迦书|彌迦書|米該亞|[弥彌])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Mic|弥迦书|彌迦書|米該亞|[弥彌])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Nah"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Nah|那(?:鴻[书書]|鸿书)|納鴻|[鴻鸿])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Nah|那(?:鴻[书書]|鸿书)|納鴻|[鴻鸿])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Hab"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:哈(?:巴谷[书書]?)?|Hab)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:哈(?:巴谷[书書]?)?|Hab)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Zeph"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Zeph|索福尼亞|西番雅[书書]|番)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Zeph|索福尼亞|西番雅[书書]|番)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Hag"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Hag|哈(?:該[书書]|该书|蓋)|[該该])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Hag|哈(?:該[书書]|该书|蓋)|[該该])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Mal"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:玛拉基书|瑪(?:拉基[亞書])?|玛(?:拉基)?|Mal)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:玛拉基书|瑪(?:拉基[亞書])?|玛(?:拉基)?|Mal)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Gal"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:加拉太[书書]|戛拉提亞|迦拉達書|Gal|加)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:加拉太[书書]|戛拉提亞|迦拉達書|Gal|加)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Zech"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:撒(?:迦利(?:(?:亞書|亚书)|亞)|加利亞書)|Zech|匝加利亞|[亚亞])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-      },
-      {
-        osis: ["Matt"],
-        testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Matt|瑪竇福音|[馬马]太福音|瑪特斐|太)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:撒(?:迦利(?:(?:亞書|亚书)|亞)|加利亞書)|Zech|匝加利亞|[亚亞])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Mark"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:馬(?:爾谷|可)福音|Mark|马可福音|瑪爾克|可)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:馬(?:爾谷|可)福音|Mark|马可福音|瑪爾克|可)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Luke"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:路加福音|Luke|魯喀|路)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:路加傳(?:的福音|福音書)|聖路加福音)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Luke"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:路加福音|Luke|魯喀|路)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1John"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1John|约(?:翰[一壹]书|[一壹])|伊望第一|約翰[一壹]書|若望一書|約[一壹])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:使徒約翰第|(?:聖(?:若望第|約翰)|聖若望))一書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1John"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1John|约(?:翰[一壹]书|[一壹])|伊望第一|約翰[一壹]書|若望一書|約[一壹])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2John"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2John|约(?:翰[二贰]书|[二贰])|伊望第二|約翰[二貳]書|若望二書|約[二貳贰])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:使徒約翰第|(?:聖(?:若望第|約翰)|聖若望))二書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2John"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2John|约(?:翰[二贰]书|[二贰])|伊望第二|約翰[二貳]書|若望二書|約[二貳贰])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["3John"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:3John|约(?:翰[三叁]书|[三叁])|伊望第三|約翰[三參]書|若望三書|約[三叁])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:使徒約翰第三|(?:聖(?:若望第|約翰)三|(?:聖若望三|約翰叁)))書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["3John"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:3John|约(?:翰[三叁]书|[三叁])|伊望第三|約翰[三參]書|若望三書|約[三叁])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["John"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:John|[約约]翰福音|若望福音|伊望|[約约])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:John|[約约]翰福音|若望福音|伊望|[約约])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Rom"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:羅(?:爾瑪書|馬書)?|Rom|罗马书|罗)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:聖保(?:羅致羅馬信徒|祿達羅馬)書|使徒保羅達羅馬人書|致羅瑪人書信|羅馬人書)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Rom"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:羅(?:爾瑪書|馬書)?|Rom|罗马书|罗)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Cor"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:哥林多后书|哥林多後書|[格歌]林多後書|适凌爾福後|2Cor|林[后後])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:哥林多后书|哥林多後書|[格歌]林多後書|适凌爾福後|2Cor|林[后後])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Cor"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:哥林多前[书書]|[格歌]林多前書|适凌爾福前|1Cor|林前)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:哥林多前[书書]|[格歌]林多前書|适凌爾福前|1Cor|林前)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Eph"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:以弗所[书書]|厄弗所書|Eph|耶斐斯|弗)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:聖保(?:羅致以弗所教會|祿厄弗所)書|使徒保羅達以弗所人書|致厄弗所人書信|以弗所)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Eph"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:以弗所[书書]|厄弗所書|Eph|耶斐斯|弗)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Phil"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:腓立比[书書]|Phil|斐理伯書|肥利批|腓)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:腓立比[书書]|Phil|斐理伯書|肥利批|腓)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Col"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:哥羅森書|歌(?:罗西书|羅西書)|Col|适羅斯|西)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:聖保(?:羅致歌羅西教會|祿哥羅森)書|使徒保羅達哥羅西人書|保羅達歌羅西人書|致哥羅森人書信|歌羅西)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Col"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:哥羅森書|歌(?:罗西书|羅西書)|Col|适羅斯|西)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["GkEsth"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?GkEsth》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?GkEsth》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Esth"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:艾斯德爾傳|Esth|以斯帖[記记]|斯)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:艾斯德爾傳|Esth|以斯帖[記记]|斯)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Acts"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:宗徒(?:大事錄|行實)|Acts|使徒行[传傳]|徒)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:宗徒(?:大事錄|行實)|Acts|使徒行[传傳]|徒)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Tob"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:多俾亞傳|Tob)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:多俾亞傳|Tob)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Jdt"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:友弟德傳|Jdt)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
-      },
-      {
-        osis: ["Eccl"],
-        testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Eccl|传道书|傳道書|訓道篇|[传傳])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:友弟德傳|Jdt)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Thess"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:帖(?:撒罗尼迦后书|[后後])|帖撒羅尼迦後書|2Thess|得撒洛尼後書|莎倫後)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:帖(?:撒罗尼迦后书|[后後])|帖撒羅尼迦後書|2Thess|得撒洛尼後書|莎倫後)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Thess"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:帖(?:撒罗尼迦前书|前)|帖撒羅尼迦前書|1Thess|得撒洛尼前書|莎倫前)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:帖(?:撒罗尼迦前书|前)|帖撒羅尼迦前書|1Thess|得撒洛尼前書|莎倫前)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Tim"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:提(?:摩(?:太后书|斐後)|[后後])|提摩太後書|弟茂德後書|2Tim)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:聖保祿致第茂德第二書|使徒保羅達提摩太後書|聖保羅致提摩太後書|致第茂德後書|提摩太後)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Tim"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:提(?:摩(?:太后书|斐後)|[后後])|提摩太後書|弟茂德後書|2Tim)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Tim"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:提(?:摩(?:太前[书書]|斐前)|前)|弟茂德前書|1Tim)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:使徒保羅達提摩太人?前書|聖保祿致第茂德第一書|(?:聖保羅致提摩太|致第茂德)前書|提摩太前)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
-        osis: ["Titus"],
+        osis: ["1Tim"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Titus|弟鐸書|提(?:多[书書]|特書)|多)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:提(?:摩(?:太前[书書]|斐前)|前)|弟茂德前書|1Tim)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Phlm"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Phlm|腓利门书|腓利門書|費肋孟書|肥利孟|[門门])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:使徒保羅達腓利門書|聖保祿致費賴孟書|聖保羅致腓利門書|致費賴孟書信|腓利門)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Phlm"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Phlm|腓利门书|腓利門書|費肋孟書|肥利孟|[門门])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Heb"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:希伯(?:來[书書]|来书)|耶烏雷爾|Heb|[來来])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:使徒保羅達希[伯百]來人書|(?:聖保祿致|告)希伯來人書|致希伯來人書信|希伯來)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Heb"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:希伯(?:來[书書]|来书)|耶烏雷爾|Heb|[來来])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Jas"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:雅各(?:伯書|[书書])|Jas|亞适烏|雅)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:致聖雅各伯書信|(?:聖雅各伯?|使徒雅各)書)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Jas"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:雅各(?:伯書|[书書])|Jas|亞适烏|雅)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Pet"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:伯多祿後書|2Pet|彼(?:得后书|[后後])|撇特爾後|彼得後書)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:(?:聖伯多祿(?:第二|後)|聖彼得後)|使徒彼得後)書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Pet"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:伯多祿後書|2Pet|彼(?:得后书|[后後])|撇特爾後|彼得後書)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Pet"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:伯多祿前書|1Pet|彼(?:得前[书書]|前)|撇特爾前)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:(?:聖伯多祿(?:第一|前)|聖彼得前)|使徒彼得前)書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1Pet"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:伯多祿前書|1Pet|彼(?:得前[书書]|前)|撇特爾前)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Jude"],
         testament: "n",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Jude|犹大书|猶[大達]書|伊屋達|[犹猶])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:聖猶(?:達書信?|大書)|使徒猶大書)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Jude"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Jude|犹大书|猶[大達]書|伊屋達|[犹猶])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Bar"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Bar|巴路克)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Bar|巴路克)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Sus"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?Sus》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?Sus》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["2Macc"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2Macc|瑪加伯下)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:2Macc|瑪加伯下)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["3Macc"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?3Macc》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?3Macc》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["4Macc"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?4Macc》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?4Macc》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["1Macc"],
         testament: "a",
-        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1Macc|瑪加伯上)》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:1Macc|瑪加伯上)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Exod"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?出伊及記》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Num"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?民數紀畧》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1Sam"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?撒母耳前書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Sam"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?撒母耳後書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1Kgs"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?列王紀畧上》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Kgs"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?列王紀畧下》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1Chr"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?歷代志畧上》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Chr"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?歷代志畧下》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Ezra"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?以斯喇書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Job"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?約百記》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Eccl"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?傳道之書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Jer"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?耶利米記》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Amos"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?亞麼斯書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Obad"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?阿巴底亞書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Mal"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?馬拉基書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1Cor"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:聖保羅致哥林多教會書一|使徒保羅達[哥歌]林多人前書|聖保祿格林多第一書|致格林多人前書|哥林多前)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Cor"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:聖保羅致哥林多教會書二|使徒保羅達[哥歌]林多人後書|聖保祿格林多第二書|致格林多人後書|哥林多後)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Gal"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:聖保(?:羅致加拉太教會|祿加拉達)書|使徒保羅達加拉太人書|致加拉達人書信|加拉太)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Phil"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:(?:聖保(?:羅致腓立比教會|祿斐理伯府)|腓力比)書|使徒保羅達腓[力立]比人書|致斐理伯人書信|腓立比)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1Thess"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:(?:(?:聖保(?:羅致帖撒羅尼迦教會前|祿德撒洛尼第一)|致德撒洛尼人前)|保羅達帖撒羅尼迦人前)|使徒保羅達帖撒羅尼迦人前)書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Thess"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?(?:(?:聖保(?:羅致帖撒羅尼迦教會後|祿德撒洛尼第二)|致德撒洛尼人後)|使徒保羅達帖撒羅尼迦人後)書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Neh"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:厄斯德拉下|尼希米[記记]|Neh|尼)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Titus"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:使徒保羅達提多書|聖保祿致第鐸書|聖保羅致提多書|致第鐸書信)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Titus"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Titus|弟鐸書|提(?:多[书書]|特書)|多)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Esd"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?以斯拉續編\s*下卷》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Tob"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?多比傳》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Jdt"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?猶滴傳》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Wis"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?所羅門智訓》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Sir"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?便西拉智訓》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Bar"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?巴錄書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["EpJer"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?耶利米書信》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Sus"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?蘇撒拿傳》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Eccl"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Eccl|传道书|傳道書|訓道篇|[传傳])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Bel"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?彼勒與大龍》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["PrMan"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?瑪拿西禱言》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["1Macc"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?馬加比一書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["2Macc"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f0-9]))((?:(?<![A-Za-z\p{N}])《)?馬加比二書》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["GkEsth"],
+        testament: "a",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?以斯帖補編》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Matt"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:(?:瑪竇傳的|聖瑪竇)福音|聖馬太福音書|馬太傳福音書)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Matt"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Matt|瑪竇福音|[馬马]太福音|瑪特斐|太)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Mark"],
+        testament: "n",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:瑪爾谷傳的福音|(?:聖馬可|馬可傳)福音書|聖瑪爾谷福音)》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+      },
+      {
+        osis: ["Neh"],
+        testament: "o",
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?尼希米书》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       },
       {
         osis: ["Josh"],
         testament: "o",
-        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Josh|約書亞記|约书亚记|若蘇厄書|[书書])》?)(?:(?=[：\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+        regexp: /(?:^|(?<=[^\x1f]))((?:(?<![A-Za-z\p{N}])《)?(?:Josh|約書亞記|约书亚记|若蘇厄書|[书書])》?)(?:(?=[：第\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
       }
     ];
   }
@@ -6297,8 +6888,12 @@ var bcv_translations = class {
   }
 };
 var bcv_grammar_options_default = {
-  ab: /^(?:(?:a|b|c|d|e))(?!\p{L})/iu,
-  and: /^(?:(?:(?:[、參，；]\.?\s*)|&))/i,
+  number_prefix: /^[第](?=[\s*]*\d)[\s*]*/u,
+  chapter_suffix: /^[\s*]*(?:章)/iu,
+  psalm_suffix: /^(?:(?:篇|[\s*]+篇(?=[\s*]*第?[\s*]*\d)))/iu,
+  verse_suffix: /^[\s*]*(?:(?:节|節))/iu,
+  ab: /^(?:(?:a|b|c|d|e))(?:(?=(?:节|節))|(?!\p{L}))/iu,
+  and: /^(?:(?:(?:[、參及和，；]\.?\s*)|&))/i,
   c_explicit: /^[\s*]*(?:(?:chapter\.?\s*))[\s*]*/i,
   c_sep_eu: /^\x1f\x1f\x1f/i,
   c_sep_us: /^\x1f\x1f\x1f/i,
@@ -6309,11 +6904,11 @@ var bcv_grammar_options_default = {
   in_book_of: /^[\s*]*(?:from|of|in)[\s*]*(?:the[\s*]*book[\s*]*of[\s*]*)?/i,
   next: /^(?:\x1f\x1f\x1f)/i,
   ordinal: /^(?:th|st|nd|rd)/i,
-  range: /^[\s*]*(?:[\-–—]|(?:[~－～]\.?\s*))+[\s*]*/i,
-  sequence_eu: /^(?:[;/:&\-–—~\s*]|\.(?!\s*\.\s*\.)|(?:[、參，；]\.?\s*))+/i,
-  sequence_us: /^(?:[,;/:&\-–—~\s*]|\.(?!\s*\.\s*\.)|(?:[、參，；]\.?\s*))+/i,
+  range: /^[\s*]*(?:[\-–—]|(?:[~到至－～]\.?\s*))+[\s*]*/i,
+  sequence_eu: /^(?:[;/:&\-–—~\s*]|\.(?!\s*\.\s*\.)|(?:[、參及和，；]\.?\s*))+/i,
+  sequence_us: /^(?:[,;/:&\-–—~\s*]|\.(?!\s*\.\s*\.)|(?:[、參及和，；]\.?\s*))+/i,
   space: /^[\s*]+/,
-  title: /^[\s*]*(?:(?:篇\.?\s*))(?!\p{L})[\s*]*/iu,
+  title: /^[\s*]*(?:(?:篇\.?\s*(?![\s*]*第?[\s*]*\d)))(?!\p{L})[\s*]*/iu,
   v_explicit: /^[\s*]*(?:(?:verse\.?\s*))[\s*]*(?!\p{L})/iu
 };
 var regexps = bcv_regexps;

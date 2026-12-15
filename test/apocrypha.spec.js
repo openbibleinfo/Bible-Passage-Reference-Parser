@@ -1,4 +1,5 @@
-"use strict";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { bcv_parser } from "../esm/bcv_parser.js";
 import * as lang from "../esm/lang/en.js";
 
@@ -21,26 +22,26 @@ describe("Apocrypha parsing", () => {
 			const bc = book + ".1";
 			const bcv = bc + ".1";
 			const bcv_range = bcv + "-" + bc + ".2";
-			expect(p.parse(bc).osis()).toEqual(bc);
-			expect(p.parse(bcv).osis()).toEqual(bcv);
-			expect(p.parse(bcv_range).osis()).toEqual(bcv_range);
+			assert.deepEqual(p.parse(bc).osis(), bc);
+			assert.deepEqual(p.parse(bcv).osis(), bcv);
+			assert.deepEqual(p.parse(bcv_range).osis(), bcv_range);
 		}
 		p.set_options({
 			ps151_strategy: "c"
 		});
-		expect(p.parse("Ps151.1").osis()).toEqual("Ps.151");
-		expect(p.parse("Ps151.1.1").osis()).toEqual("Ps.151.1");
-		expect(p.parse("Ps151.1-Ps151.2").osis()).toEqual("Ps.151.1-Ps.151.2");
+		assert.equal(p.parse("Ps151.1").osis(), "Ps.151");
+		assert.equal(p.parse("Ps151.1.1").osis(), "Ps.151.1");
+		assert.equal(p.parse("Ps151.1-Ps151.2").osis(), "Ps.151.1-Ps.151.2");
 		p.include_apocrypha(false);
 		for (const book of books) {
 			const bc = book + ".1";
-			expect(p.parse(bc).osis()).toEqual("");
+			assert.equal(p.parse(bc).osis(), "");
 		}
 	});
 	it("should not die when turning off the Apocrypha between `parse()` and output", () => {
 		p.include_apocrypha(true);
 		p.parse("Epistle of Jeremiah 3 NRSV");
-		expect(p.osis_and_indices()).toEqual([
+		assert.deepEqual(p.osis_and_indices(), [
 			{
 				osis: "EpJer.1.3",
 				translations: ["NRSV"],
@@ -48,7 +49,7 @@ describe("Apocrypha parsing", () => {
 			}
 		]);
 		p.set_options({ testaments: "on" });
-		expect(p.osis_and_indices()).toEqual([
+		assert.deepEqual(p.osis_and_indices(), [
 			{
 				osis: "EpJer.1.3",
 				translations: ["NRSV"],
@@ -56,7 +57,7 @@ describe("Apocrypha parsing", () => {
 			}
 		]);
 		p.include_apocrypha(true);
-		expect(p.osis_and_indices()).toEqual([
+		assert.deepEqual(p.osis_and_indices(), [
 			{
 				osis: "EpJer.1.3",
 				translations: ["NRSV"],
@@ -64,7 +65,7 @@ describe("Apocrypha parsing", () => {
 			}
 		]);
 		p.parse("Epistle of Jeremiah 4, Jeremiah 4 NRSV");
-		expect(p.osis_and_indices()).toEqual([
+		assert.deepEqual(p.osis_and_indices(), [
 			{
 				osis: "EpJer.1.4,Jer.4",
 				translations: ["NRSV"],
@@ -72,7 +73,7 @@ describe("Apocrypha parsing", () => {
 			}
 		]);
 		p.include_apocrypha(false);
-		expect(p.osis_and_indices()).toEqual([
+		assert.deepEqual(p.osis_and_indices(), [
 			{
 				osis: "EpJer.1.4,Jer.4",
 				translations: ["NRSV"],
@@ -80,7 +81,7 @@ describe("Apocrypha parsing", () => {
 			}
 		]);
 		p.include_apocrypha(true);
-		expect(p.osis_and_indices()).toEqual([
+		assert.deepEqual(p.osis_and_indices(), [
 			{
 				osis: "EpJer.1.4,Jer.4",
 				translations: ["NRSV"],
@@ -91,7 +92,7 @@ describe("Apocrypha parsing", () => {
 	});
 	it("should handle Apocrypha ranges", () => {
 		p.include_apocrypha(true);
-		expect(p.parse("Rev 21-Tobit 3").osis()).toEqual("Rev.21-Tob.3");
+		assert.equal(p.parse("Rev 21-Tobit 3").osis(), "Rev.21-Tob.3");
 		p.include_apocrypha(false);
 	});
 	it("should handle `pre_book` ranges in the Apocrypha", () => {
@@ -100,63 +101,63 @@ describe("Apocrypha parsing", () => {
 			book_range_strategy: "include",
 			testaments: "ona"
 		});
-		expect(p.parse("1-3 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("1-3 Macc").osis_and_indices(), [
 			{
 				osis: "1Macc-3Macc",
 				translations: [""],
 				indices: [0, 8]
 			}
 		]);
-		expect(p.parse("1 and 4 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("1 and 4 Macc").osis_and_indices(), [
 			{
 				osis: "4Macc",
 				translations: [""],
 				indices: [6, 12]
 			}
 		]);
-		expect(p.parse("2 and 3 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("2 and 3 Macc").osis_and_indices(), [
 			{
 				osis: "2Macc-3Macc",
 				translations: [""],
 				indices: [0, 12]
 			}
 		]);
-		expect(p.parse("2 and 4 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("2 and 4 Macc").osis_and_indices(), [
 			{
 				osis: "4Macc",
 				translations: [""],
 				indices: [6, 12]
 			}
 		]);
-		expect(p.parse("1-4 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("1-4 Macc").osis_and_indices(), [
 			{
 				osis: "1Macc-4Macc",
 				translations: [""],
 				indices: [0, 8]
 			}
 		]);
-		expect(p.parse("2-4 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("2-4 Macc").osis_and_indices(), [
 			{
 				osis: "2Macc-4Macc",
 				translations: [""],
 				indices: [0, 8]
 			}
 		]);
-		expect(p.parse("3-3 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("3-3 Macc").osis_and_indices(), [
 			{
 				osis: "3Macc",
 				translations: [""],
 				indices: [2, 8]
 			}
 		]);
-		expect(p.parse("3-4 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("3-4 Macc").osis_and_indices(), [
 			{
 				osis: "3Macc-4Macc",
 				translations: [""],
 				indices: [0, 8]
 			}
 		]);
-		expect(p.parse("3 and 4 Macc").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("3 and 4 Macc").osis_and_indices(), [
 			{
 				osis: "3Macc-4Macc",
 				translations: [""],
@@ -225,19 +226,19 @@ describe("Apocrypha parsing", () => {
 			["psalms-39-789", "Ps.39-Ps.150,Ps151.1"]
 		];
 		for (const [input, output] of tests) {
-			expect(p.parse(input).osis()).toEqual(output);
+			assert.deepEqual(p.parse(input).osis(), output);
 		}
 		for (const [input, output] of tests) {
-			expect(p.parse(input + " (KJV)").osis()).toEqual(output);
+			assert.deepEqual(p.parse(input + " (KJV)").osis(), output);
 		}
-		expect(p.parse("Ps 150 (151)").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 150 (151)").osis_and_indices(), [
 			{
 				osis: "Ps.150,Ps151.1",
 				translations: [""],
 				indices: [0, 12]
 			}
 		]);
-		expect(p.parse("Ps 150 (151) (KJV)").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 150 (151) (KJV)").osis_and_indices(), [
 			{
 				osis: "Ps.150,Ps151.1",
 				translations: ["KJV"],
@@ -306,19 +307,19 @@ describe("Apocrypha parsing", () => {
 			["psalms-39-789", "Ps.39-Ps.151"]
 		];
 		for (const [input, output] of tests) {
-			expect(p.parse(input).osis()).toEqual(output);
+			assert.deepEqual(p.parse(input).osis(), output);
 		}
 		for (const [input, output] of tests) {
-			expect(p.parse(input + " (KJV)").osis()).toEqual(output);
+			assert.deepEqual(p.parse(input + " (KJV)").osis(), output);
 		}
-		expect(p.parse("Ps 150 (151)").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 150 (151)").osis_and_indices(), [
 			{
 				osis: "Ps.150-Ps.151",
 				translations: [""],
 				indices: [0, 12]
 			}
 		]);
-		expect(p.parse("Ps 150 (151) (KJV)").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 150 (151) (KJV)").osis_and_indices(), [
 			{
 				osis: "Ps.150-Ps.151",
 				translations: ["KJV"],
@@ -385,33 +386,33 @@ describe("Apocrypha parsing", () => {
 			["ps151.1", ""]
 		];
 		for (const [input, output] of tests) {
-			expect(p.parse(input).osis()).toEqual(output);
+			assert.deepEqual(p.parse(input).osis(), output);
 		}
 		for (const [input, output] of tests) {
-			expect(p.parse(input + " (KJV)").osis()).toEqual(output);
+			assert.deepEqual(p.parse(input + " (KJV)").osis(), output);
 		}
-		expect(p.parse("Ps 150 (151)").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 150 (151)").osis_and_indices(), [
 			{
 				osis: "Ps.150",
 				translations: [""],
 				indices: [0, 6]
 			}
 		]);
-		expect(p.parse("Ps 151, 2").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 151, 2").osis_and_indices(), [
 			{
 				osis: "Ps.2",
 				translations: [""],
 				indices: [0, 9]
 			}
 		]);
-		expect(p.parse("Ps 150 (151) (KJV)").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 150 (151) (KJV)").osis_and_indices(), [
 			{
 				osis: "Ps.150",
 				translations: ["KJV"],
 				indices: [0, 18]
 			}
 		]);
-		expect(p.parse("Ps 151, 2 (KJV)").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("Ps 151, 2 (KJV)").osis_and_indices(), [
 			{
 				osis: "Ps.2",
 				translations: ["KJV"],
@@ -423,56 +424,56 @@ describe("Apocrypha parsing", () => {
 		p.include_apocrypha(true);
 		p.add_translations({ translations: [{ text: "XX", system: "mysys" }], systems: { mysys: { chapters: { Ps: Array(150).fill(20) } } } });
 		p.set_options({ versification_system: "mysys" });
-		expect(p.parse("Ps 151").osis()).toEqual("Ps.151");
+		assert.equal(p.parse("Ps 151").osis(), "Ps.151");
 	});
 	it("should not leak the current system's Psalm verse counts into other systems when toggling the Apocrypha", () => {
 		p.set_options({ versification_system: "vulgate" });
 		p.include_apocrypha(true);
 		p.set_options({ versification_system: "kjv" });
 		// Vulgate Ps 9 has 39 verses; the default (and KJV) Ps 9 has 20.
-		expect(p.parse("Ps 9:20").osis()).toEqual("Ps.9.20");
-		expect(p.parse("Ps 9:21").osis()).toEqual("");
+		assert.equal(p.parse("Ps 9:20").osis(), "Ps.9.20");
+		assert.equal(p.parse("Ps 9:21").osis(), "");
 	});
 	it("should let the `testaments` option take precedence over `include_apocrypha()`", () => {
 		p.set_options({
 			testaments: "ona",
 			include_apocrypha: false // conflict here
 		});
-		expect(p.parse("Tobit 1").osis()).toEqual("Tob.1");
-		expect(p.parse("Psalm 1").osis()).toEqual("Ps.1");
-		expect(p.parse("Psalm 151").osis()).toEqual("Ps.151");
+		assert.equal(p.parse("Tobit 1").osis(), "Tob.1");
+		assert.equal(p.parse("Psalm 1").osis(), "Ps.1");
+		assert.equal(p.parse("Psalm 151").osis(), "Ps.151");
 		p.set_options({ ps151_strategy: "b"});
-		expect(p.parse("Psalm 151").osis()).toEqual("Ps151");
+		assert.equal(p.parse("Psalm 151").osis(), "Ps151");
 		p.set_options({
 			testaments: "ona",
 			ps151_strategy: "c",
 			include_apocrypha: true
 		});
-		expect(p.parse("Tobit 1").osis()).toEqual("Tob.1");
-		expect(p.parse("Psalm 1").osis()).toEqual("Ps.1");
-		expect(p.parse("Psalm 151").osis()).toEqual("Ps.151");
+		assert.equal(p.parse("Tobit 1").osis(), "Tob.1");
+		assert.equal(p.parse("Psalm 1").osis(), "Ps.1");
+		assert.equal(p.parse("Psalm 151").osis(), "Ps.151");
 		p.set_options({ ps151_strategy: "b"});
-		expect(p.parse("Psalm 151").osis()).toEqual("Ps151");
+		assert.equal(p.parse("Psalm 151").osis(), "Ps151");
 		p.set_options({
 			testaments: "on",
 			ps151_strategy: "c",
 			include_apocrypha: false
 		});
-		expect(p.parse("Tobit 1").osis()).toEqual("");
-		expect(p.parse("Psalm 1").osis()).toEqual("Ps.1");
-		expect(p.parse("Psalm 151").osis()).toEqual("");
+		assert.equal(p.parse("Tobit 1").osis(), "");
+		assert.equal(p.parse("Psalm 1").osis(), "Ps.1");
+		assert.equal(p.parse("Psalm 151").osis(), "");
 		p.set_options({ ps151_strategy: "b"});
-		expect(p.parse("Psalm 151").osis()).toEqual("");
+		assert.equal(p.parse("Psalm 151").osis(), "");
 		p.set_options({
 			testaments: "on",
 			ps151_strategy: "c",
 			include_apocrypha: true // conflict here
 		});
-		expect(p.parse("Tobit 1").osis()).toEqual("");
-		expect(p.parse("Psalm 1").osis()).toEqual("Ps.1");
-		expect(p.parse("Psalm 151").osis()).toEqual("");
+		assert.equal(p.parse("Tobit 1").osis(), "");
+		assert.equal(p.parse("Psalm 1").osis(), "Ps.1");
+		assert.equal(p.parse("Psalm 151").osis(), "");
 		p.set_options({ ps151_strategy: "b"});
-		expect(p.parse("Psalm 151").osis()).toEqual("");
+		assert.equal(p.parse("Psalm 151").osis(), "");
 	});
 	it("should return the same results from repeated output calls on the same parse", () => {
 		// `parsed_entities()` used to mutate entity state (filled-in `start`/`end` objects, `snap_range` type rewrites), so a second call could return something different. Found by `bin/fuzz_lang.js`.
@@ -483,15 +484,15 @@ describe("Apocrypha parsing", () => {
 		});
 		p.parse("Ps and1");
 		const first = p.osis();
-		expect(first).toEqual("Ps");
-		expect(p.osis()).toEqual(first);
-		expect(p.osis_and_indices()).toEqual(p.osis_and_indices());
+		assert.equal(first, "Ps");
+		assert.deepEqual(p.osis(), first);
+		assert.deepEqual(p.osis_and_indices(), p.osis_and_indices());
 	});
 	it("should exclude a book range snapped down to plain Psalms when the Old Testament is filtered out", () => {
 		// The range reaches 4Macc, so the testament filter would keep it, but `book_range_strategy: "ignore"` (the default) reduces it to Ps.7, which is entirely in the excluded Old Testament.
 		p.set_options({ testaments: "a" });
 		p.parse("Ps7title to 4Mc");
-		expect(p.osis()).toEqual("");
-		expect(p.osis()).toEqual("");
+		assert.equal(p.osis(), "");
+		assert.equal(p.osis(), "");
 	});
 });

@@ -2,8 +2,7 @@ import { choice } from './decisions.js';
 import { referenceText } from './hierarchy.js';
 import { batchedQuestions } from './batching.js';
 
-// Pool independent source-boundary checks across all source windows.
-// Single-review evidence remains compatible with the existing interface.
+// Pool independent source-boundary checks across all source windows. Single-review evidence remains compatible with the existing interface.
 export async function review_boundaries({ entries, text, windows, context, askMany }) {
   await batchedQuestions(windows.map(window => async (_ask, pooledAskMany) => {
     const group = entries.filter(entry => window.start <= entry.indices[0] && window.end >= entry.indices[1]);
@@ -36,16 +35,13 @@ export async function review_boundaries({ entries, text, windows, context, askMa
   }), askMany);
 }
 
-// The target consumers see, even when its probability is below the discourse
-// threshold. Source trimming must not promote that interpretation.
+// The target consumers see, even when its probability is below the discourse threshold. Source trimming must not promote that interpretation.
 export function reviewTarget(entry) {
   return entry.canonical ?? entry.interpretations?.filter(i => i.probability > 0)
     .toSorted((a, b) => b.probability - a.probability)[0]?.reference;
 }
 
-// Build the boundary questions for a citation without dispatching them, so the
-// request can share an HTTP body with the final interpretation question.
-// Returns null when no side has a possible tighter token.
+// Build the boundary questions for a citation without dispatching them, so the request can share an HTTP body with the final interpretation question. Returns null when no side has a possible tighter token.
 export function boundaryPlan({ entry, text, window, context, reference }) {
   const original = { span: entry.span, indices: [...entry.indices], token_indices: [...entry.token_indices] };
   const tokens = window.tokens.filter(t => t.start >= entry.indices[0] && t.end <= entry.indices[1]);

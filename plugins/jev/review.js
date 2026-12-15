@@ -3,16 +3,14 @@ import { overlaps, neighborText } from './text.js';
 import { referenceText } from './hierarchy.js';
 import { batchedQuestions } from './batching.js';
 
-// Context and input windows are all independent accuracy reviews. Prepare them
-// together so neither document nor window creates an artificial HTTP barrier.
+// Context and input windows are all independent accuracy reviews. Prepare them together so neither document nor window creates an artificial HTTP barrier.
 export async function reviewMatchGroups({ groups, decisions, judgments, maxTokens }) {
   const plans = reviewPlans({ groups, judgments, maxTokens });
   await batchedQuestions(plans.flatMap(plan => plan.workers), (state, questions) => decisions.decide(state, questions));
   return plans.map(plan => plan.reviewed);
 }
 
-// Planned review workers and their result arrays, so a caller can pool the
-// reviews with other independent work before any status is known.
+// Planned review workers and their result arrays, so a caller can pool the reviews with other independent work before any status is known.
 export function reviewPlans({ groups, judgments, maxTokens }) {
   return groups.map(group => prepareReviews({ ...group, judgments, maxTokens }));
 }

@@ -1,6 +1,6 @@
 {
   "name": "bible-passage-reference-parser",
-  "version": "4.1.0-beta",
+  "version": "4.1.0-beta2",
   "description": "Identifies and parses Bible references (like John 3:16) in 50 languages.",
   "main": "./esm/bcv_parser.js",
   "types": "./types/bcv_parser.d.ts",
@@ -55,21 +55,18 @@
   },
   "homepage": "https://github.com/openbibleinfo/Bible-Passage-Reference-Parser",
   "scripts": {
-    "build-language": "cd bin && sh build_lang.sh",
     "fuzz": "node bin/fuzz_lang.js",
     "fuzz:smoke": "node bin/fuzz_lang.js --count 2000 --seed 42",
-    "lint:format": "eslint src/*.ts src/*.js test/*.js test/*.cjs bin/*.js",
+    "lint:format": "eslint src \"test/*.{js,cjs,mts}\" \"bin/*.{js,mjs}\" plugins eslint.config.js",
     "serve": "esbuild --servedir=. --serve=127.0.0.1:8765",
-    "test": "npx jasmine test/*.spec.*"
+    "test": "tsc --ignoreConfig --strict --noEmit --module nodenext test/types.mts && node --test test/*.spec.*"
   },
   "devDependencies": {
-    "@pemistahl/grex": "^1.0.2",
-    "esbuild": "^0.28.1",
-    "eslint": "^10.6.0",
-    "globals": "^17.7.0",
-    "jasmine": "^6.3.0",
-    "peggy": "^5.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "peggy": "^5.1.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.62.1"
+    "typescript-eslint": "^8.75.0"
   }
 }

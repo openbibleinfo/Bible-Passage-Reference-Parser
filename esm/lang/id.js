@@ -24,7 +24,17 @@ var bcv_regexps = class {
           {
             osis: ["Gen"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Kejadian)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Gen"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Kej(?:adian|d)?|Gen))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Exod"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Keluaran)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Exod"],
@@ -44,6 +54,11 @@ var bcv_regexps = class {
           {
             osis: ["Num"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Bilangan)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Num"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Bil(?:angan)?|Num))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
@@ -55,6 +70,11 @@ var bcv_regexps = class {
             osis: ["Wis"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Kebij(?:aksanaan)?\s*Salomo|Keb(?:ijaksanaan)?|Hikmat\s*Salomo|Wis))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Lam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nudub\s*Yermia)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Lam"],
@@ -79,7 +99,17 @@ var bcv_regexps = class {
           {
             osis: ["Deut"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Ulangan)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Deut"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Ul(?:angan)?|Deut))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Josh"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Yusak)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Josh"],
@@ -89,7 +119,17 @@ var bcv_regexps = class {
           {
             osis: ["Judg"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Hakim-Hakim)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Judg"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:H(?:(?:(?:akim-haki|k)m|ak\.?-hak\.)|ak(?:\.-hak|-hak)?)|Judg))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Ruth"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Rut)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Ruth"],
@@ -114,6 +154,11 @@ var bcv_regexps = class {
           {
             osis: ["Isa"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Yesaya)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Isa"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Yesaya|Ye?s|Isa))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
@@ -129,7 +174,17 @@ var bcv_regexps = class {
           {
             osis: ["2Sam"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Kitab\s*Semuel\s*Yang\s*Kedua)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Sam"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Semuel\s*Yang\s*Kedua|2(?:\s*Samuel|Sam)|II\s*Sam|2(?:\s*Sam|Sa)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Sam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Kitab\s*Semuel\s*Yang\s*Pertama)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["1Sam"],
@@ -149,7 +204,17 @@ var bcv_regexps = class {
           {
             osis: ["2Kgs"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Kitab\s*Raja-Raja\s*Yang\s*Kedua)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Kgs"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Raja-raja\s*Yang\s*Kedua|2\s*Raja-raja|II\s*Raj|2\s*Raj|2(?:(?:Kgs|Rj)|Raj)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Kgs"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Kitab\s*Raja-Raja\s*Yang\s*Pertama)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["1Kgs"],
@@ -169,7 +234,17 @@ var bcv_regexps = class {
           {
             osis: ["2Chr"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Kitab\s*Tawarikh\s*Yang\s*Kedua)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Chr"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Tawarikh\s*Yang\s*Kedua|2(?:(?:\s*Taw(?:arik)?h|Chr)|Taw)|II\s*Taw|2\s*Taw))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Chr"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Kitab\s*Tawarikh\s*Yang\s*Pertama)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["1Chr"],
@@ -179,7 +254,17 @@ var bcv_regexps = class {
           {
             osis: ["Neh"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nehemya)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Neh"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Nehem[iy]a|2\s*Ezra|Nehm?))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Ezra"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Ezra)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Ezra"],
@@ -194,7 +279,17 @@ var bcv_regexps = class {
           {
             osis: ["Esth"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Ester)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Esth"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(Est(?:er|h)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Job"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Ayub)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Job"],
@@ -220,6 +315,11 @@ var bcv_regexps = class {
           {
             osis: ["Eccl"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Alkhatib)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Eccl"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:P(?:engkhotbah|kh(?:th|b))|Alkhatib|P(?:eng)?kh|Eccl))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
@@ -235,7 +335,17 @@ var bcv_regexps = class {
           {
             osis: ["Jer"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Yermia)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jer"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Y(?:(?:ere?mia|r)|er)|Jer))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Ezek"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Yehezkiel)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Ezek"],
@@ -245,7 +355,17 @@ var bcv_regexps = class {
           {
             osis: ["Dan"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Daniel)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Dan"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(D(?:an(?:iel)?|n))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hos"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Hosea)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Hos"],
@@ -255,7 +375,17 @@ var bcv_regexps = class {
           {
             osis: ["Joel"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:Kitab\s*Nabi\s*Y|Y")oel)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Joel"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:(?:Yo[eë]|Y)|Joe)l)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Amos"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Amos)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Amos"],
@@ -265,7 +395,17 @@ var bcv_regexps = class {
           {
             osis: ["Obad"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Obaja)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Obad"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(Ob(?:a(?:ja|d))?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jonah"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Yunus)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Jonah"],
@@ -275,7 +415,17 @@ var bcv_regexps = class {
           {
             osis: ["Mic"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Mikha)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Mic"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(M(?:i(?:(?:kha|c)|k?)|kh))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Nah"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Nahum)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Nah"],
@@ -285,7 +435,17 @@ var bcv_regexps = class {
           {
             osis: ["Hab"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Habakuk)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hab"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(H(?:(?:abaku|b)k|ab))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Zeph"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Zefanya)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Zeph"],
@@ -295,12 +455,27 @@ var bcv_regexps = class {
           {
             osis: ["Hag"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Hajai)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hag"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(H(?:a(?:g(?:ai)?|jai)|g))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Zech"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Zakharia)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Zech"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(Z(?:a(?:kh?aria|k?)|ech))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Mal"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Kitab\s*Nabi\s*Maleakhi)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Mal"],

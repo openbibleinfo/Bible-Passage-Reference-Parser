@@ -1,5 +1,7 @@
 import { AddBooksInterface, BCVParserInterface, BCVParserOptions, BCVRegExpsManagerInterface, BookPattern, BookRegExpInterface, Testament } from "./types";
 
+export type IndexedBook = BookRegExpInterface & { prefix_group?: number };
+
 interface BookData {
 	has_number_book: boolean;
 	testament: BookRegExpInterface["testament"];
@@ -32,9 +34,9 @@ public filter_books(testaments: BCVParserOptions["testaments"], case_sensitive: 
 			this.parent.regexps.books = this.parent.regexps.all_books;
 		return;
 	}
+	const sensitive = case_sensitive.includes("books");
 	this.parent.regexps.books = this.parent.regexps.all_books.reduce((accum, book) => {
-		// Only end up cloning it if we're altering a data structure; otherwise, use the original.
-		let cloned_book: BookRegExpInterface | undefined;
+		let osis = book.osis;
 		// Exclude any testaments we don't want. If `testaments` is `ona`, we don't need to do any checks since we know everything will match.
 		if (testaments !== "ona" && testaments.indexOf(book.testament) === -1) {
 			// This is far and away the most-likely case. It's only not 1 when there are multiple books from different testaments--for example, if you want "Jeremiah" to work for both `Jer` (Old Testament) and `EpJer` (Apocrypha).
@@ -46,23 +48,37 @@ public filter_books(testaments: BCVParserOptions["testaments"], case_sensitive: 
 				const new_osis = this.get_testament_overlap(testaments, book as BookRegExpWithTestamentBooks);
 				// An empty array should never happen since this `else` condition should only happen if there's some overlap.
 				if (new_osis.length > 0) {
-					cloned_book = structuredClone(book);
-					cloned_book.osis = new_osis;
+					osis = new_osis;
 				} else {
 					return accum;
 				}
 			}
 		}
-		// If we want case sensitivity for books, recreate the RegExp to omit the `i` flag. Not every RegExp in the array necessarily uses the same flags. (Some don't need the `u` flag, for example.)
-		if (case_sensitive.includes("books")) {
-			cloned_book ??= structuredClone(book);
-			const flags = cloned_book.regexp.flags.replace("i", "");
-			cloned_book.regexp = new RegExp(book.regexp.source, flags);
-		}
-
-		accum.push(cloned_book ?? book);
+		accum.push(sensitive || osis !== book.osis ? this.filtered_book(book, osis, sensitive) : book);
 		return accum;
 	}, [] as BookRegExpInterface[]);
+}
+
+private filtered_book(book: IndexedBook, osis: string[], sensitive: boolean): BookRegExpInterface {
+	if (book.prefix_group === undefined) {
+		const copy = structuredClone(book);
+		if (osis !== book.osis) copy.osis = osis;
+		if (sensitive) copy.regexp = new RegExp(book.regexp.source, book.regexp.flags.replace("i", ""));
+		return copy;
+	}
+	// Preserve the prefix group and lazy regexp getter because structuredClone would compile every indexed pattern when options change.
+	const copy: IndexedBook = {
+		osis: [...osis], testament: book.testament, prefix_group: book.prefix_group,
+		get regexp() {
+			const { source, flags } = book.regexp;
+			const value = new RegExp(source, sensitive ? flags.replace("i", "") : flags);
+			Object.defineProperty(this, "regexp", { value, writable: true });
+			return value;
+		}
+	};
+	if (book.testament_books) copy.testament_books = { ...book.testament_books };
+	if (book.extra) copy.extra = book.extra;
+	return copy;
 }
 
 private has_testament_overlap(testaments: BCVParserOptions["testaments"], book_testament: BCVParserOptions["testaments"]): boolean {

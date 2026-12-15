@@ -99,8 +99,8 @@ public add_translations(new_translations: AddTranslationsInterface): void {
 }
 
 public apply_case_sensitive(case_sensitive: BCVParserOptions["case_sensitive"]): void {
-	const flags = this.get_translation_regexp_flags(case_sensitive);
 	for (const [i, translation] of this.parent.regexps.translations.entries()) {
+		const flags = this.get_translation_regexp_flags(translation.unicode, case_sensitive);
 		this.parent.regexps.translations[i] = new RegExp(translation.source, flags);
 	}
 }
@@ -143,8 +143,8 @@ private add_system(system: string, new_system: AddTranslationVersificationInterf
 		if (!Array.isArray(new_system.books) || new_system.books.length === 0) {
 			throw new Error("add_translations: The `books` key in each `system` object should be an array with at least one string in it");
 		}
-		// Transform it from an array to an object. The array-based interface is just for developer convenience; internally, we use an object.
-		out.books = this.make_system_books(new_system.books);
+		// Store the same OSIS-to-position map used by built-in systems.
+		out.order = this.make_system_books(new_system.books);
 	}
 	// Handle chapters.
 	if (new_system.chapters != null) {
@@ -206,8 +206,8 @@ private add_new_translations_regexp(texts_for_regexp: string[], new_translations
 	const insert_at = (new_translations.insert_at === "end") ? "end" : "start";
 	const pre_regexp = (new_translations?.pre_regexp instanceof RegExp) ? new_translations?.pre_regexp : { source: "" }; // Make a pretend empty RegExp; otherwise, it's `(?:)`.
 	const post_regexp = (new_translations?.post_regexp instanceof RegExp) ? new_translations?.post_regexp : /(?![\p{L}\p{N}])/u;
-	// Match the `case_sensitive` option.
-	const flags = this.get_translation_regexp_flags();
+	// Unicode property escapes in the default boundary require the u flag.
+	const flags = this.get_translation_regexp_flags(post_regexp.unicode || new_translations.pre_regexp?.unicode === true);
 	// RegExp.escape() would be better here, but it's not supported in ES2022. Prevent any RegExp-specific characters (with parentheses the most likely) from breaking the RegExp.
 	const regexp = new RegExp(pre_regexp.source + "(" + texts_for_regexp.map((translation) => translation.replace(/([$\\.*+?()\[\]{}|^])/g, "\\$1")).join("|") + ")" + post_regexp.source, flags);
 	if (insert_at === "start") {
@@ -218,8 +218,9 @@ private add_new_translations_regexp(texts_for_regexp: string[], new_translations
 }
 
 // Keep translation regexp flag behavior consistent in one place.
-private get_translation_regexp_flags(case_sensitive: BCVParserOptions["case_sensitive"] = this.parent.options.case_sensitive): "g" | "gi" {
-	return case_sensitive.includes("translations") ? "g" : "gi";
+private get_translation_regexp_flags(unicode: boolean, case_sensitive: BCVParserOptions["case_sensitive"] = this.parent.options.case_sensitive): string {
+	const flags = case_sensitive.includes("translations") ? "g" : "gi";
+	return unicode ? flags + "u" : flags;
 }
 
 }

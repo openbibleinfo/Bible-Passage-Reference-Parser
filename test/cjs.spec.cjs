@@ -1,3 +1,5 @@
+const assert = require("node:assert/strict");
+const { beforeEach, describe, it } = require("node:test");
 const bcv_parser = require("../cjs/en_bcv_parser.min.js").bcv_parser;
 
 describe("Validate public API", () => {
@@ -8,13 +10,13 @@ describe("Validate public API", () => {
 	});
 
 	it("should match `osis()`", () => {
-		expect(p.parse("John 3:16 NIV").osis()).toEqual("John.3.16");
+		assert.equal(p.parse("John 3:16 NIV").osis(), "John.3.16");
 	});
 	it("should match `osis_and_translations()`", () => {
-		expect(p.parse("John 3:16 NIV").osis_and_translations()).toEqual([["John.3.16", "NIV"]]);
+		assert.deepEqual(p.parse("John 3:16 NIV").osis_and_translations(), [["John.3.16", "NIV"]]);
 	});
 	it("should match `osis_and_indices()`", () => {
-		expect(p.parse("John 3:16 NIV").osis_and_indices()).toEqual([
+		assert.deepEqual(p.parse("John 3:16 NIV").osis_and_indices(), [
 			{
 				"osis": "John.3.16",
 				"translations": ["NIV"],
@@ -23,7 +25,7 @@ describe("Validate public API", () => {
 		]);
 	});
 	it("should match `parsed_entities()`", () => {
-		expect(p.parse("John 3:16 NIV").parsed_entities()).toEqual([{
+		assert.deepEqual(p.parse("John 3:16 NIV").parsed_entities(), [{
 			osis: "John.3.16",
 			indices: [0, 13],
 			translations: ["NIV"],
@@ -53,15 +55,15 @@ describe("Validate public API", () => {
 		}]);
 	});
 	it("should match `include_apocrypha()`", () => {
-		expect(p.parse("Tobit 1").osis()).toEqual("");
+		assert.equal(p.parse("Tobit 1").osis(), "");
 		p.include_apocrypha(true);
-		expect(p.parse("Tobit 1").osis()).toEqual("Tob.1");
+		assert.equal(p.parse("Tobit 1").osis(), "Tob.1");
 	});
 	it("should match `set_options()`", () => {
 		p.set_options({
 			"osis_compaction_strategy": "bcv"
 		});
-		expect(p.parse("Genesis 1").osis()).toEqual("Gen.1.1-Gen.1.31");
+		assert.equal(p.parse("Genesis 1").osis(), "Gen.1.1-Gen.1.31");
 	});
 });
 
@@ -81,10 +83,10 @@ describe("Browser `<script>` tag global", () => {
 	}
 	for (const file of ["../cjs/en_bcv_parser.js", "../cjs/en_bcv_parser.min.js"]) {
 		it(`should expose a language-bound \`bcv_parser\` global in a page loading ${path.basename(file)}`, () => {
-			expect(runBundle(file, ["window", "self"]).parse("John 1").osis()).toEqual("John.1");
+			assert.equal(runBundle(file, ["window", "self"]).parse("John 1").osis(), "John.1");
 		});
 		it(`should expose a language-bound \`bcv_parser\` global in a web worker loading ${path.basename(file)}`, () => {
-			expect(runBundle(file, ["self"]).parse("John 1").osis()).toEqual("John.1");
+			assert.equal(runBundle(file, ["self"]).parse("John 1").osis(), "John.1");
 		});
 	}
 });

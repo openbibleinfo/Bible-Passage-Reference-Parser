@@ -4,7 +4,7 @@ This class takes a string and identifies Bible passage references in that string
 The aggressiveness is tunable, to a certain extent, using the below `options`. It's probably too aggressive for general text parsing (the "is 2" in "There is 2 much" becomes "Isa.2", for example).
 */
 
-import { BCVParserOptions, PartialOptions, EntityCollection, EntityCollectionArrayValue, BCVParserInterface, PublicTranslationInterface, OsisEntityInterface, OsisPassageEntityInterface, OsisSequenceEntityInterface, OsisAndIndicesInterface, StartEndInterface, StartEndWithBookInterface, Entity, GrammarMatchInterface, BCVRegExpsInterface, BCVPassageInterface, BCVTranslationsInterface, BCVRegExpsManagerInterface, BCVTranslationsManagerInterface, BCVParserConstructor, AddBooksInterface, AddTranslationsInterface } from "./types";
+import { ContextInterface, BCVParserOptions, PartialOptions, EntityCollection, EntityCollectionArrayValue, BCVParserInterface, PublicTranslationInterface, OsisEntityInterface, OsisPassageEntityInterface, OsisSequenceEntityInterface, OsisAndIndicesInterface, StartEndInterface, StartEndWithBookInterface, Entity, GrammarMatchInterface, BCVRegExpsInterface, BCVPassageInterface, BCVTranslationsInterface, BCVRegExpsManagerInterface, BCVTranslationsManagerInterface, BCVParserConstructor, AddBooksInterface, AddTranslationsInterface } from "./types";
 import bcv_matcher from "./bcv_matcher";
 import bcv_options from "./bcv_options";
 import bcv_passage from "./bcv_passage";
@@ -38,15 +38,10 @@ constructor(lang: BCVParserConstructor) {
 }
 
 // ## Parse-Related Functions
+
 // Parse a string and prepare the object for further interrogation, depending on what's needed.
 public parse(string_to_parse: string): this {
-	this.reset();
-	// Replace any control characters already in the string.
-	string_to_parse = this.matcher.replace_control_characters(string_to_parse);
-	// Get a string representation suitable for passing to the parser.
-	[string_to_parse, this.passage.books] = this.matcher.match_books(string_to_parse);
-	// Convert non-ascii numbers to ascii numbers if desired.
-	string_to_parse = this.matcher.replace_non_ascii_numbers(string_to_parse);
+	string_to_parse = this.prepare_input(string_to_parse);
 	// Replace potential BCVs one at a time to reduce processing time on long strings.
 	[this.entities] = this.matcher.match_passages(string_to_parse);
 	// Allow chaining.
@@ -56,29 +51,22 @@ public parse(string_to_parse: string): this {
 // Parse a string and prepare the object for further interrogation, depending on what's needed. The second argument is a string that serves as the context for the first argument. If there's a valid partial match at the beginning of the first argument, then it will parse it using the supplied `context`. For example, `parse_string_with_context("verse 2", "Genesis 3").osis()` = `Gen.3.2`. You'd use this when you have some text that looks like it's a partial reference, and you already know the context.
 public parse_with_context(string_to_parse: string, context_string: string): this {
 	// First parse the context.
-	this.reset();
-	[context_string, this.passage.books] = this.matcher.match_books(this.matcher.replace_control_characters(context_string));
-	context_string = this.matcher.replace_non_ascii_numbers(context_string);
-	let [entities, context] = this.matcher.match_passages(context_string);
+	context_string = this.prepare_input(context_string);
+	const [, context] = this.matcher.match_passages(context_string);
 	// Then parse the desired string.
-	this.reset();
-	// Replace any control characters already in the string.
-	string_to_parse = this.matcher.replace_control_characters(string_to_parse);
-	// Get a string representation suitable for passing to the parser.
-	[string_to_parse, this.passage.books] = this.matcher.match_books(string_to_parse);
-	this.passage.books.push({
-		value: "",
-		parsed: "",
-		start_index: 0,
-		type: "context",
-		context
-	});
-	// Reconstruct the string, adding in the context. Because we've already called `match_books`, the resulting offsets will reflect the original string and not the new string.
-	string_to_parse = "\x1f" + (this.passage.books.length - 1) + "/9\x1f" + string_to_parse;
+	string_to_parse = this.prepare_input(string_to_parse, context);
 	// Replace potential BCVs one at a time to reduce processing time on long strings.
 	[this.entities] = this.matcher.match_passages(string_to_parse);
 	// Allow chaining.
 	return this;
+}
+
+// Match book names in their original script before converting chapter and verse digits.
+private prepare_input(input: string, context?: ContextInterface): string {
+	this.reset();
+	input = this.matcher.replace_control_characters(input);
+	[input, this.passage.books] = this.matcher.match_books(input, context);
+	return this.matcher.replace_non_ascii_numbers(input);
 }
 
 private reset(): void {
@@ -88,6 +76,7 @@ private reset(): void {
 }
 
 // ## Options-Related Functions
+
 // Override default options.
 public set_options(options: PartialOptions): this {
 	// Support legacy option format.
@@ -125,12 +114,14 @@ public include_apocrypha(arg: boolean): this {
 }
 
 // ## Administrative Functions
+
 // Return translation information so that we don't have to reach into semi-private objects to grab the data we need.
 public translation_info(translation: string = "default"): PublicTranslationInterface {
 	return this.translations_manager.translation_info(translation);
 }
 
 // ## Output-Related Functions
+
 // Return a single OSIS string (comma-separated) for all the references in the whole input string.
 public osis(): string {
 	const out: string[] = [];

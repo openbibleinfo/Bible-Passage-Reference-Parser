@@ -1,5 +1,4 @@
-// Evaluation projection of public records, not access to parser working state.
-// Saved experiments made before parsed_entities() serialization retain `fuzzy`.
+// Evaluation projection of public records, not access to parser working state. Saved experiments made before parsed_entities() serialization retain `fuzzy`.
 function currentEscalation(entry) {
   if (!entry.escalation?.kind || entry.escalation.type) return entry;
   const { kind, ...escalation } = entry.escalation;

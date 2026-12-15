@@ -22,6 +22,11 @@ var bcv_regexps = class {
             regexp: /\b(Ps151)(?=\.1\b)/g
           },
           {
+            osis: ["John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(Het\s*(?:evangelie\s*naar|Evangelie\s*van)\s*Johannes)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
             osis: ["Gen"],
             testament: "o",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:Eerste\.?\s*Mozes|(?:1e|I)\.?\s*Mozes|1\.?\s*Mozes))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
@@ -84,12 +89,22 @@ var bcv_regexps = class {
           {
             osis: ["Lam"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:De\s*)?Klaagliederen\s*van\s*Jeremia)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Lam"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Kl(?:aagliederen|(?:aagl)?)|Lam))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["EpJer"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Brief\s*van\s*Jeremia|EpJer))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Rev"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:De\s*Openbaring\s*van\s*Johanne|Apokalyp)s)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Rev"],
@@ -287,7 +302,17 @@ var bcv_regexps = class {
           {
             osis: ["Prov"],
             testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*Spreuken(?:\s*van\s*Salomo)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Prov"],
+            testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Spr(?:euken)?|Prov))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Eccl"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*Prediker)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Eccl"],
@@ -298,6 +323,11 @@ var bcv_regexps = class {
             osis: ["SgThree"],
             testament: "a",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Gezang\s*der\s*drie\s*mannen\s*in\s*het\s*vuur|Lied\s*van\s*de\s*drie\s*jongemannen|SgThree))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Song"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Het\s*Hooglied\s*van\s*Salomo)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Song"],
@@ -382,12 +412,27 @@ var bcv_regexps = class {
           {
             osis: ["Matt"],
             testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(Het\s*(?:Evangelie\s*van\s*Mattheus|evangelie\s*naar\s*Matte[uü]s))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Matt"],
+            testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Evangelie\s*volgens\s*Matte[uü]s|Matt(?:h[eé]|e)[uü]s|M(?:at(?:th?)?|t)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Mark"],
             testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(Het\s*(?:Evangelie\s*(?:naar|van)\s*Mark|evangelie\s*naar\s*Marc)us)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Mark"],
+            testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Evangelie\s*volgens\s*Mar[ck]us|Mar[ck]us|M(?:ar[ck]|[ckr])))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Luke"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(Het\s*(?:Evangelie\s*(?:naar|van)\s*Luk|evangelie\s*naar\s*Luc)as)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Luke"],
@@ -430,14 +475,19 @@ var bcv_regexps = class {
             regexp: /(?:^|(?<=[^\p{L}]))((?:Evangelie\s*volgens\s*Johannes|John))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
-            osis: ["John"],
+            osis: ["Acts"],
             testament: "n",
-            regexp: /(?:^|(?<=[^\p{L}]))(Joh(?:annes)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*Handelingen\s*der\s*Apostelen)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Acts"],
             testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))((?:H(?:(?:andelingen\s*(?:van\s*de|der)\s*apostelen|nd)|and(?:elingen)?)|Acts))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Rom"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Brief\s*van\s*den\s*Apostel|brief\s*van)\s*Paulus\s*aan\s*de\s*Romeinen)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Rom"],
@@ -467,7 +517,17 @@ var bcv_regexps = class {
           {
             osis: ["Gal"],
             testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Brief\s*van\s*den\s*Apostel|brief\s*van)\s*Paulus\s*aan\s*de\s*Galaten)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Gal"],
+            testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))(Gal(?:aten(?:brief)?)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Eph"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))((?:De\s*(?:Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*die\s*van\s*Efeze|brief\s*van\s*Paulus\s*aan\s*de\s*Efezi[eë]rs)|Efe(?:siers|ze)))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Eph"],
@@ -477,7 +537,17 @@ var bcv_regexps = class {
           {
             osis: ["Phil"],
             testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*de\s*Filippens|brief\s*van\s*Paulus\s*aan\s*de\s*Filippenz)en)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Phil"],
+            testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))((?:Fil(?:ippenzen|(?:ip)?)|Phil))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Col"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*de\s*Kolossens|brief\s*van\s*Paulus\s*aan\s*de\s*Kolossenz)en)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Col"],
@@ -527,7 +597,17 @@ var bcv_regexps = class {
           {
             osis: ["Titus"],
             testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Brief\s*van\s*den\s*Apostel|brief\s*van)\s*Paulus\s*aan\s*Titus)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Titus"],
+            testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))(Tit(?:us)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Phlm"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*Fil[eé]mon|brief\s*van\s*Paulus\s*aan\s*Filemon))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Phlm"],
@@ -537,7 +617,17 @@ var bcv_regexps = class {
           {
             osis: ["Heb"],
             testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*de\s*Hebre[eë]n|brief\s*aan\s*de\s*Hebree[eë]n))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Heb"],
+            testament: "n",
             regexp: /(?:^|(?<=[^\p{L}]))(Heb(?:r(?:ee[eë]n)?)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jas"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Algemene\s*Brief\s*van\s*den\s*Apostel|brief\s*van)\s*Jakobus)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Jas"],
@@ -563,6 +653,11 @@ var bcv_regexps = class {
             osis: ["1Pet"],
             testament: "n",
             regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(1(?:\s*Pe(?:trus|(?:tr)?)|Pet))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jude"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(De\s*(?:Algemene\s*Brief\s*van\s*den\s*Apostel|brief\s*van)\s*Judas)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           },
           {
             osis: ["Jude"],
@@ -633,6 +728,116 @@ var bcv_regexps = class {
             osis: ["Ezek", "Ezra"],
             testament: "o",
             regexp: /(?:^|(?<=[^\p{L}]))(Ez)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Sam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Het\s*(?:Eerste\s*Boek\s*van\s*Samu[eë]l|eerste\s*boek\s*Samu[eë]l))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Sam"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Het\s*(?:Tweede\s*Boek\s*van\s*Samu[eë]l|tweede\s*boek\s*Samu[eë]l))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Kgs"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Het\s*Eerste\s*Boek\s*der\s*Koningen)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Kgs"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Het\s*Tweede\s*Boek\s*der\s*Koningen)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Chr"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Het\s*Eerste\s*Boek\s*der\s*Kronieken)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Chr"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(Het\s*Tweede\s*Boek\s*der\s*Kronieken)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Hos"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Hos[eé]a)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Cor"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Eerste\s*Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*die\s*van\s*Korinthe|eerste\s*brief\s*van\s*Paulus\s*aan\s*de\s*Korinti[eë]rs))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Cor"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Tweede\s*Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*die\s*van\s*Korinthe|tweede\s*brief\s*van\s*Paulus\s*aan\s*de\s*Korinti[eë]rs))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Thess"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Eerste\s*Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*de\s*Thessalonicens|eerste\s*brief\s*van\s*Paulus\s*aan\s*de\s*Tessalonicenz)en)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Thess"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Tweede\s*Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*de\s*Thessalonicens|tweede\s*brief\s*van\s*Paulus\s*aan\s*de\s*Tessalonicenz)en)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Tim"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:De\s*(?:Eerste\s*Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*Timothe[uü]s|eerste\s*brief\s*van\s*Paulus\s*aan\s*Timote[uü]s)|1\s*Tim[oó]the[uü]s))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Tim"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))((?:De\s*(?:Tweede\s*Brief\s*van\s*den\s*Apostel\s*Paulus\s*aan\s*Timothe[uü]s|tweede\s*brief\s*van\s*Paulus\s*aan\s*Timote[uü]s)|2\s*Tim[oó]the[uü]s))(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1Pet"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Eerste\s*Algemene\s*Brief\s*van\s*den\s*Apostel|eerste\s*brief\s*van)\s*Petrus)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2Pet"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Tweede\s*Algemene\s*Brief\s*van\s*den\s*Apostel|tweede\s*brief\s*van)\s*Petrus)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["1John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Eerste\s*Algemene\s*Brief\s*van\s*den\s*Apostel|eerste\s*brief\s*van)\s*Johannes)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["2John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Tweede\s*Algemene\s*Brief\s*van\s*den\s*Apostel|tweede\s*brief\s*van)\s*Johannes)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["3John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}\p{N}])(?<!\d:(?=\d)))(De\s*(?:Derde\s*Algemene\s*Brief\s*van\s*den\s*Apostel|derde\s*brief\s*van)\s*Johannes)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["John"],
+            testament: "n",
+            regexp: /(?:^|(?<=[^\p{L}]))(Joh(?:annes)?)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Judg"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Richters)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Jonah"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Jonas)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
+          },
+          {
+            osis: ["Zech"],
+            testament: "o",
+            regexp: /(?:^|(?<=[^\p{L}]))(Zacharias)(?:(?=[\d\s\.?:,;\x1e\x1f&\(\)（）\[\]\/"’'\*=~\-–—])|$)/giu
           }
         ];
   }

@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-// Fuzz tester for the bcv parser. Generates reference-like strings (grammar
-// shapes, corpus mutations, noise, pathological regexp shapes), runs them
-// through the parser under randomized option sets, and checks invariants
-// beyond "does not throw". Run with --help for the CLI options.
+// Fuzz tester for the bcv parser. Generates reference-like strings (grammar shapes, corpus mutations, noise, pathological regexp shapes), runs them through the parser under randomized option sets, and checks invariants beyond "does not throw". Run with --help for the CLI options.
+import { Buffer } from "node:buffer";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -116,7 +114,8 @@ function usage() {
     "  --max-ms-per-input <n>   Latency threshold for reporting slow inputs (default: 250)",
     "  --no-shrink              Skip shrinking failing inputs",
     "  --profile                Throughput mode: parse + osis() + osis_and_indices() only,",
-    "                           default options, no invariant checks; reports KB/s",
+    "                           default options, no invariant checks",
+    "                           KB/sec uses UTF-8 bytes (1 KB = 1,000 bytes)",
     "  --verbose, -v            Print progress and generator/option coverage",
     "  --help, -h               Show this help"
   ].join("\n");
@@ -151,12 +150,7 @@ function chance(rand, p) {
 
 // ## Options
 
-// `grammar_next` is a fuzzer pseudo-option, not a parser option: "on"
-// redefines the `next` grammar token through the public `grammar` option
-// (`set_options({ grammar: { next: /^f(?![a-z0-9])/ } })`) so a single "f"
-// means Polish-style next-verse and the otherwise-unreachable-in-English
-// `next_v` handler gets fuzzed; "ff" still means "and following". "off"
-// restores the language's default (a never-matching placeholder in English).
+// `grammar_next` is a fuzzer pseudo-option, not a parser option: "on" redefines the `next` grammar token through the public `grammar` option (`set_options({ grammar: { next: /^f(?![a-z0-9])/ } })`) so a single "f" means Polish-style next-verse and the otherwise-unreachable-in-English `next_v` handler gets fuzzed; "ff" still means "and following". "off" restores the language's default (a never-matching placeholder in English).
 const NEXT_ON_REGEXP = /^f(?![a-z0-9])/;
 let default_next_regexp = null; // captured from the pristine parser in main()
 
@@ -228,9 +222,7 @@ function randomOptionSet(rand, optionValues) {
     const key = pick(rand, keys);
     out[key] = pick(rand, optionValues[key]);
   }
-  // The `grammar_next` pseudo-option only affects "f"-suffixed inputs, so the
-  // 1-in-42 flip chance above would leave `next_v` nearly unfuzzed; give it an
-  // independent boost.
+  // The `grammar_next` pseudo-option only affects "f"-suffixed inputs, so the 1-in-42 flip chance above would leave `next_v` nearly unfuzzed; give it an independent boost.
   if (chance(rand, 0.25)) {
     out.grammar_next = "on";
   }
@@ -251,9 +243,7 @@ function isDefaultOptions(options) {
   return Object.keys(optionsDiff(options)).length === 0;
 }
 
-// Only set keys that differ from the parser's current state; the expensive
-// setters (`testaments`, `case_sensitive`, `versification_system`) rebuild
-// regexp state even though they no-op on equal values.
+// Only set keys that differ from the parser's current state; the expensive setters (`testaments`, `case_sensitive`, `versification_system`) rebuild regexp state even though they no-op on equal values.
 function applyOptions(parser, options) {
   const diff = {};
   for (const [key, value] of Object.entries(options)) {
@@ -396,8 +386,7 @@ function rangeSep(rand) {
   return pick(rand, ["-", "-", "-", "–", "—", " - ", " to ", " through "]);
 }
 
-// English-specific explicit-word tokens, matching the hardcoded English
-// elsewhere in the generators ("chapter", " to ", "title", "ff").
+// English-specific explicit-word tokens, matching the hardcoded English elsewhere in the generators ("chapter", " to ", "title", "ff").
 function vExplicit(rand) {
   return pick(rand, ["verse", "verses", "ver.", "ver", "v.", "vv.", "vss."]);
 }
@@ -434,10 +423,7 @@ function maybeTranslation(rand, env, s) {
   return s;
 }
 
-// Shapes built around explicit "verse"/"chapter" words, ordinals, titles, and
-// enclosed sequences -- grammar paths (v_explicit range ends, bv, c_psalm,
-// cv_psalm, cb_range, cb_ordinal, bcv_hyphen_range, c_title, integer_title,
-// sequence_post_enclosed, explicit_context) that digit-only shapes never reach.
+// Shapes built around explicit "verse"/"chapter" words, ordinals, titles, and enclosed sequences -- grammar paths (v_explicit range ends, bv, c_psalm, cv_psalm, cb_range, cb_ordinal, bcv_hyphen_range, c_title, integer_title, sequence_post_enclosed, explicit_context) that digit-only shapes never reach.
 function genExplicitReference(rand, env) {
   const book = renderBook(rand, pick(rand, env.books, "Gen"));
   const rawBook = pick(rand, env.books, "Gen");
@@ -447,8 +433,7 @@ function genExplicitReference(rand, env) {
   const v = randInt(rand, 1, vMax);
   const shape = rand();
 
-  // Explicit-verse range ends: "Matt 5-verse 6", including end-before-start,
-  // zero, and past-the-end values.
+  // Explicit-verse range ends: "Matt 5-verse 6", including end-before-start, zero, and past-the-end values.
   if (shape < 0.14) {
     const end = pick(rand, [v + 1, Math.max(1, v - randInt(rand, 1, 20)), 0, 999, vMax + randInt(rand, 1, 10)]);
     return `${book} ${c}${rangeSep(rand)}${vExplicit(rand)} ${end}`;
@@ -466,8 +451,7 @@ function genExplicitReference(rand, env) {
     const b = chance(rand, 0.5) && env.singleChapterBooks.length > 0 ? renderBook(rand, pick(rand, env.singleChapterBooks)) : book;
     return `${b} ${vExplicit(rand)} ${v}`;
   }
-  // Ordinal Psalms: "23rd Psalm" (c_psalm), "23rd Psalm verse 1" (cv_psalm),
-  // sometimes past Ps 150.
+  // Ordinal Psalms: "23rd Psalm" (c_psalm), "23rd Psalm verse 1" (cv_psalm), sometimes past Ps 150.
   if (shape < 0.54) {
     const n = randInt(rand, 1, chance(rand, 0.8) ? 150 : 175);
     const base = `${ordinal(n)} ${pick(rand, ["Psalm", "psalm", "Ps."])}`;
@@ -481,8 +465,7 @@ function genExplicitReference(rand, env) {
   if (shape < 0.7) {
     return `${ordinal(c)} ${pick(rand, ["chapter", "ch."])} of ${book}`;
   }
-  // Explicit chapter/verse context switches inside a sequence:
-  // "Matt 5:1, chapter 6" (explicit_context).
+  // Explicit chapter/verse context switches inside a sequence: "Matt 5:1, chapter 6" (explicit_context).
   if (shape < 0.78) {
     const word = chance(rand, 0.5) ? cExplicit(rand) : vExplicit(rand);
     return `${book} ${c}${cvSep(rand)}${v}, ${word} ${randInt(rand, 1, 30)}`;
@@ -491,8 +474,7 @@ function genExplicitReference(rand, env) {
   if (shape < 0.82) {
     return `${book} ${c}-${v}-${v + randInt(rand, 1, 5)}`;
   }
-  // Book-only and book-anchored ranges: "Gen-Exod" (b_range), "Gen-Exod 2"
-  // (b_range_start), "Gen 2-Exod" (range_end_b).
+  // Book-only and book-anchored ranges: "Gen-Exod" (b_range), "Gen-Exod 2" (b_range_start), "Gen 2-Exod" (range_end_b).
   if (shape < 0.88) {
     const book2 = renderBook(rand, pick(rand, env.books, "Rev"));
     return pick(rand, [
@@ -501,8 +483,7 @@ function genExplicitReference(rand, env) {
       `${book} ${c}${rangeSep(rand)}${book2}`
     ]);
   }
-  // Titles: "Ps 3:title", "Ps 3-4:title" (integer_title), "Ps 3, ch 4:title"
-  // (c_title), "Acts 2:22-27. Title".
+  // Titles: "Ps 3:title", "Ps 3-4:title" (integer_title), "Ps 3, ch 4:title" (c_title), "Acts 2:22-27. Title".
   if (shape < 0.94) {
     const ps = renderBook(rand, "Ps");
     const c2 = randInt(rand, 1, 150);
@@ -519,8 +500,7 @@ function genExplicitReference(rand, env) {
     : `${book} ${c}${cvSep(rand)}${v} (${v + randInt(rand, 1, 5)})`;
 }
 
-// A single reference in one of the parser's grammar shapes, with a mix of
-// valid and deliberately invalid chapter/verse numbers.
+// A single reference in one of the parser's grammar shapes, with a mix of valid and deliberately invalid chapter/verse numbers.
 function genReference(rand, env) {
   if (chance(rand, 0.3)) {
     return genExplicitReference(rand, env);
@@ -574,10 +554,7 @@ function genReference(rand, env) {
     return `${book} ${c}${sep}${v}${rangeSep(rand)}${book2} ${randInt(rand, 1, 20)}`;
   }
   if (shape < 0.74) {
-    // Chapter-level "Matt 3f" exercises next-chapter handling when the
-    // `grammar_next` pseudo-option is on. Biasing toward the last verse or
-    // chapter reaches the cross-chapter retry and end-of-book paths in
-    // `next_v` (and the boundary paths in `ff`).
+    // Chapter-level "Matt 3f" exercises next-chapter handling when the `grammar_next` pseudo-option is on. Biasing toward the last verse or chapter reaches the cross-chapter retry and end-of-book paths in `next_v` (and the boundary paths in `ff`).
     if (chance(rand, 0.3)) {
       const cEnd = chance(rand, 0.25) ? maxChapter(env, rawBook) : c;
       return `${book} ${cEnd}${pick(rand, ["f", "ff"])}`;
@@ -647,8 +624,7 @@ function genFragments(rand, env, minLength, maxLength) {
   return out.slice(0, target);
 }
 
-// Shapes chosen to stress regexp matching: long digit runs, repeated
-// separators, almost-matching book prefixes, nested parentheses.
+// Shapes chosen to stress regexp matching: long digit runs, repeated separators, almost-matching book prefixes, nested parentheses.
 function genPathological(rand, env) {
   const book = pick(rand, env.books, "Gen");
   const roll = rand();
@@ -768,8 +744,7 @@ const GENERATORS = [
   { name: "corpus", weight: 0.24, gen: (rand, env) => genCorpusMutation(rand, env) },
   { name: "pathological", weight: 0.05, gen: (rand, env) => genPathological(rand, env) },
   { name: "unicode", weight: 0.1, gen: (rand, env, opts) => applyMutations(rand, chance(rand, 0.5) ? genStructured(rand, env) : genFragments(rand, env, opts.minLength, opts.maxLength), 5) },
-  // Book-less inputs, mostly paired with a `parse_with_context` context (see
-  // CONTEXT_CHANCE): the context supplies (or withholds) the book.
+  // Book-less inputs, mostly paired with a `parse_with_context` context (see CONTEXT_CHANCE): the context supplies (or withholds) the book.
   { name: "contextual", weight: 0.08, gen: (rand, env) => (chance(rand, 0.4) ? genContextualRef(rand, env) : `${genReference(rand, env)}${pick(rand, [", ", "; ", " and "])}${genContextualRef(rand, env)}`) }
 ];
 
@@ -786,10 +761,7 @@ function pickGenerator(rand) {
 
 const CONTEXT_INPUTS = ["verse 2", "v. 2", "vv. 2-3", "verses 5 and 7", "2:4", "chapter 5", "5:2", "and 8", "8ff", "3, 6", "1-2"];
 
-// Book-less reference fragments ("5-verse 2", "chapter 3"). On their own they
-// match nothing; after a book in a sequence or as a `parse_with_context`
-// context they exercise the context-dependent paths, including the book-less
-// contexts that are the only real route into some range-repair branches.
+// Book-less reference fragments ("5-verse 2", "chapter 3"). On their own they match nothing; after a book in a sequence or as a `parse_with_context` context they exercise the context-dependent paths, including the book-less contexts that are the only real route into some range-repair branches.
 function genContextualRef(rand, env) {
   const c = randInt(rand, 1, 25);
   const v = randInt(rand, 1, 30);
@@ -820,8 +792,7 @@ function genContext(rand, env) {
   if (roll < 0.6) {
     return maybeTranslation(rand, env, genReference(rand, env));
   }
-  // Book-less contexts ("chapter 5") leave the context book undefined, which
-  // is its own family of paths.
+  // Book-less contexts ("chapter 5") leave the context book undefined, which is its own family of paths.
   if (roll < 0.85) {
     return genContextualRef(rand, env);
   }
@@ -852,9 +823,7 @@ function buildOsisChecker(books) {
   };
 }
 
-// Run parse + all output calls (each twice, since `parsed_entities()` mutates
-// state and repeat calls have crashed historically). Returns outputs and any
-// crash/consistency failures.
+// Run parse + all output calls (each twice, since `parsed_entities()` mutates state and repeat calls have crashed historically). Returns outputs and any crash/consistency failures.
 function runCalls(parser, input, context) {
   const failures = [];
   try {
@@ -912,9 +881,7 @@ function checkOutputInvariants(input, outputs, checkOsis) {
 
 // ## Running one test case
 
-// Runs a test case on the given parser and returns all failures. `env`
-// carries the shared checkers plus dedicated parsers for round-trip and
-// equivalence checks.
+// Runs a test case on the given parser and returns all failures. `env` carries the shared checkers plus dedicated parsers for round-trip and equivalence checks.
 function runCase(env, parser, testCase) {
   const { input, context, options, checks = {} } = testCase;
   applyOptions(parser, options);
@@ -924,12 +891,7 @@ function runCase(env, parser, testCase) {
   }
   failures.push(...checkOutputInvariants(input, outputs, env.checkOsis));
 
-  // Round-trip convergence: reparsing `osis()` output must reach a fixed
-  // point within one normalization step. Strict equality is too strong —
-  // separate matches in the source text legitimately merge when reparsed as
-  // one sequence. Skipped when a translation is present, because
-  // translation-specific versification (e.g. Dan 14 in NAB) doesn't survive a
-  // reparse without the translation.
+  // Round-trip convergence: reparsing `osis()` output must reach a fixed point within one normalization step. Strict equality is too strong — separate matches in the source text legitimately merge when reparsed as one sequence. Skipped when a translation is present, because translation-specific versification (e.g. Dan 14 in NAB) doesn't survive a reparse without the translation.
   const hasTranslations = outputs.osis_and_translations.some((pair) => pair[1].length > 0);
   if (checks.roundTrip && context == null && isDefaultOptions(options) && outputs.osis.length > 0 && !hasTranslations) {
     try {
@@ -988,8 +950,7 @@ function serializeFailure(base, failure) {
   return record;
 }
 
-// Stateful invariants (determinism, reuse equivalence) can't be reproduced on
-// an isolated fresh parser, so only crashes and per-parse invariants shrink.
+// Stateful invariants (determinism, reuse equivalence) can't be reproduced on an isolated fresh parser, so only crashes and per-parse invariants shrink.
 const SHRINKABLE = /^(?:crash:|invariant:(?:repeated_call_consistency|indices_out_of_bounds|empty_index_range|indices_overlap_or_unordered|empty_osis_entry|malformed_osis|osis_round_trip_divergence))/;
 
 function shrinkInput(env, testCase, signature, maxAttempts = 400) {
@@ -1019,16 +980,16 @@ function shrinkInput(env, testCase, signature, maxAttempts = 400) {
   return best;
 }
 
-// Throughput measurement: same generated inputs as fuzzing, but only parse and
-// the two common output calls — no invariant checks, option randomization, or
-// repeated calls. Generation time is excluded from the measurement.
+// Throughput measurement: same generated inputs as fuzzing, but only parse and the two common output calls — no invariant checks, option randomization, or repeated calls. Generation time is excluded from the measurement.
 function profileRun(env, parser, opts, rand) {
   let totalChars = 0;
+  let totalBytes = 0;
   let totalNs = 0n;
   let errors = 0;
   for (let i = 0; i < opts.count; i++) {
     const input = pickGenerator(rand).gen(rand, env, opts);
     totalChars += input.length;
+    totalBytes += Buffer.byteLength(input, "utf8");
     const start = process.hrtime.bigint();
     try {
       parser.parse(input);
@@ -1043,10 +1004,11 @@ function profileRun(env, parser, opts, rand) {
   console.log("---");
   console.log(`Total strings: ${opts.count}`);
   console.log(`Total chars: ${totalChars}`);
+  console.log(`Total UTF-8 bytes: ${totalBytes}`);
   console.log(`Errors: ${errors}`);
   console.log(`Elapsed: ${seconds.toFixed(3)}s (parse + osis + osis_and_indices only)`);
   console.log(`Parses/sec: ${(opts.count / Math.max(seconds, 1e-9)).toFixed(2)}`);
-  console.log(`KB/sec: ${(totalChars / 1024 / Math.max(seconds, 1e-9)).toFixed(1)}`);
+  console.log(`KB/sec: ${(totalBytes / 1000 / Math.max(seconds, 1e-9)).toFixed(1)}`);
   if (errors > 0) {
     process.exitCode = 1;
   }
@@ -1169,8 +1131,7 @@ async function main() {
     for (const key of Object.keys(optionsDiff(options))) {
       optionKeyCounts[key] = (optionKeyCounts[key] || 0) + 1;
     }
-    // Book-less inputs are mostly meaningless without a context, so the
-    // contextual generator gets one far more often.
+    // Book-less inputs are mostly meaningless without a context, so the contextual generator gets one far more often.
     const context = chance(rand, generatorName === "contextual" ? 0.7 : 0.12) ? genContext(rand, env) : null;
     const testCase = {
       input,

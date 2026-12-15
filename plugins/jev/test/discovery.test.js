@@ -78,9 +78,7 @@ test('a speculative end on the lookahead cut is re-asked with every remaining to
 
 // discovery edges
 
-// Discovery edge cases around the retrieval floor: a start kept only because
-// its START probability clears min_start_probability (0.08) can enclose the
-// start the model actually chose. Spans are scripted through the window client.
+// Discovery edge cases around the retrieval floor: a start kept only because its START probability clears min_start_probability (0.08) can enclose the start the model actually chose. Spans are scripted through the window client.
 const fixture = (text, span, osis) => { const start = text.indexOf(span); return { text, context: {},
   expected: [{ span, indices: [start, start + span.length], osis, reference_kind: 'numeric', ...(osis.includes('-') ? { shape: 'chapter_range' } : {}) }] }; };
 const ids = text => Object.fromEntries(tokenize(text).map(t => [t.text + '@' + t.start, t.id]));

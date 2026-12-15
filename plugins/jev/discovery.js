@@ -2,10 +2,7 @@ import { choice } from './decisions.js';
 import { overlaps } from './text.js';
 import { discoveryInstructions, startPrompt, endPrompt } from './prompts.js';
 
-// Exhaustive start eligibility, not one winner over all positions. Selecting a
-// later expression cannot erase an earlier one. No local numeral/phrase grammar.
-// The start questions alone, for callers that can ask them before the
-// window's other inputs are final. Returns null when nothing is searchable.
+// Exhaustive start eligibility, not one winner over all positions. Selecting a later expression cannot erase an earlier one. No local numeral/phrase grammar. The start questions alone, for callers that can ask them before the window's other inputs are final. Returns null when nothing is searchable.
 export function startQuestions({ window, excluded, evidence }) {
   const tokens = window.tokens;
   const eligible = tokens.filter(t => !excluded.some(r => overlaps([t.start, t.end], r.indices)));
@@ -21,25 +18,14 @@ export function startQuestions({ window, excluded, evidence }) {
   return { state, eligible, questions };
 }
 
-// Speculative end questions: one per eligible token, asked before any start is
-// known, so that the chosen starts' ends are usually already answered. Each
-// question is the sequential one with its option list cut at LOOKAHEAD tokens;
-// an answer on the cut is re-asked in full. Windows with more eligible tokens
-// than END_SPECULATION_TOKENS keep the sequential round, since every question
-// carries the full end instructions and their cost grows with the window.
+// Speculative end questions: one per eligible token, asked before any start is known, so that the chosen starts' ends are usually already answered. Each question is the sequential one with its option list cut at LOOKAHEAD tokens; an answer on the cut is re-asked in full. Windows with more eligible tokens than END_SPECULATION_TOKENS keep the sequential round, since every question carries the full end instructions and their cost grows with the window.
 export const END_LOOKAHEAD = 16;
 export const END_SPECULATION_TOKENS = 48;
 
-// A start retrieved only by the floor (START below this) that encloses a
-// start the model actually chose yields to it. Otherwise a sentence subject
-// or verb at 0.1 would claim the span and the real start would be dropped as
-// interior, leaving boundary review to repair it. Enclosing starts at or
-// above this keep their span: a strong interior token is usually the book
-// name or numeral of the same citation.
+// A start retrieved only by the floor (START below this) that encloses a start the model actually chose yields to it. Otherwise a sentence subject or verb at 0.1 would claim the span and the real start would be dropped as interior, leaving boundary review to repair it. Enclosing starts at or above this keep their span: a strong interior token is usually the book name or numeral of the same citation.
 export const YIELDING_START = 0.2;
 
-// End instructions are shared once in the request state, as the start
-// instructions are; each question names only its own start token.
+// End instructions are shared once in the request state, as the start instructions are; each question names only its own start token.
 export function endState(state) {
   return { ...state, instructions: `${discoveryInstructions}\n${endPrompt}\nEach end question concerns ONE expression, identified by its start token; start_token is that token. Questions are independent.` };
 }
@@ -79,15 +65,12 @@ export async function discoverWindow({ text, window, excluded, evidence, askMany
     starts = speculated.starts;
     if (endPlan && covers(speculated.ends, endPlan.questions)) ends = speculated.ends;
   } else {
-    // Starts and ends read the same state; separate requests keep each body
-    // identical to its sequential form.
+    // Starts and ends read the same state; separate requests keep each body identical to its sequential form.
     const ending = endPlan ? askMany(endState(state), endPlan.questions) : null;
     ending?.catch(() => {});
     [starts, ends] = await Promise.all([askMany(state, plan.questions), ending]);
   }
-  // Retrieval is deliberately broader than acceptance. A losing START option
-  // can still be a useful candidate; classification and complete-target checks
-  // remain responsible for whether the consumer receives a reference.
+  // Retrieval is deliberately broader than acceptance. A losing START option can still be a useful candidate; classification and complete-target checks remain responsible for whether the consumer receives a reference.
   let selected = eligible.filter(t => {
     const answer = starts[`starts_at_${t.id}`];
     return answer.choice === 'START' || (answer.probabilities.START > 0 && answer.probabilities.START >= min_start_probability);
@@ -113,8 +96,7 @@ export async function discoverWindow({ text, window, excluded, evidence, askMany
   const entries = [];
   for (const { start, end, endId, indices, answer } of candidates) {
     if (yielding.some(outer => outer.start === start)) continue;
-    // A redundant interior start belongs to an already discovered complete span.
-    // Contradictory crossing boundaries are exposed rather than silently repaired.
+    // A redundant interior start belongs to an already discovered complete span. Contradictory crossing boundaries are exposed rather than silently repaired.
     if (entries.some(entry => entry.indices[0] <= indices[0] && entry.indices[1] >= indices[1])) continue;
     if (entries.some(entry => overlaps(entry.indices, indices))) {
       issues.push({ indices, reason: 'Discovered citation boundaries overlap inconsistently; candidate deferred' });

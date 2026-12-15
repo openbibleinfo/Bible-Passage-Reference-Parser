@@ -6769,7 +6769,7 @@ var grammar;
     function peg$parseinteger() {
       var res;
       if (res = /^[0-9]{1,3}(?!\d|,000)/.exec(input.substr(peg$currPos))) {
-      	peg$savedPos = peg$currPos;
+        peg$savedPos = peg$currPos;
         peg$currPos += res[0].length;
         return {"type": "integer", "value": parseInt(res[0], 10), "indices": [peg$savedPos, peg$currPos - 1]}
       } else {
